@@ -236,6 +236,8 @@ export class ApiService {
       const imageUrl = new URL(path);
       if (imageUrl.hostname === 'localhost' || imageUrl.hostname === '127.0.0.1') {
         imageUrl.hostname = this.apiHostname;
+        imageUrl.port = '';
+        imageUrl.protocol = 'https:';
       }
       return imageUrl.toString();
     }
