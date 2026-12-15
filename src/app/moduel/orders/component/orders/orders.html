@@ -1,0 +1,102 @@
+<section class="orders-page" dir="rtl">
+  <div class="orders-header">
+    <h1 class="orders-title"><i class="bi bi-box-seam-fill text-gold"></i> قائمة طلباتي</h1>
+    <p class="orders-sub">تتبع حالة طلباتك وعناوين التوصيل وتفاصيل المنتجات</p>
+  </div>
+
+  
+  <div class="orders-list" *ngIf="isLoading">
+    <div class="order-shimmer" *ngFor="let i of shimmerItems">
+      <div class="shimmer shimmer-line" style="width:40%;height:18px;"></div>
+      <div class="shimmer shimmer-text" style="width:60%;"></div>
+      <div class="shimmer shimmer-text" style="width:30%;"></div>
+      <div class="order-shimmer__items">
+        <div class="shimmer shimmer-img order-shimmer__img"></div>
+        <div class="shimmer shimmer-img order-shimmer__img"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="error-container" *ngIf="errorMessage && !isLoading">
+    <div class="error-icon">
+      <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+    </div>
+    <h3>تعذر تحميل الطلبات</h3>
+    <p>{{ errorMessage }}</p>
+    <button class="btn-retry" (click)="loadOrders()">
+      <i class="bi bi-arrow-clockwise"></i> إعادة المحاولة
+    </button>
+  </div>
+
+  
+  <div class="orders-empty" *ngIf="!isLoading && !errorMessage && orders.length === 0">
+    <div class="empty-icon">
+      <i class="bi bi-inbox"></i>
+    </div>
+    <h2>لا توجد طلبات سابقة</h2>
+    <p>لم تقم بإنشاء أي طلبات حتى الآن. استكشف تشكيلاتنا وابدأ التسوق الآن!</p>
+    <a routerLink="/product" class="btn-shop">
+      <i class="bi bi-bag"></i> تسوق الآن
+    </a>
+  </div>
+
+  
+  <div class="orders-list fade-in" *ngIf="!isLoading && !errorMessage && orders.length > 0">
+    <div class="order-card" *ngFor="let order of paginatedOrders">
+      
+      <div class="order-card__header">
+        <div class="order-id">
+          <span class="label">رقم الطلب</span>
+          <span class="value">#{{ order._id | slice:0:8 }}</span>
+        </div>
+        <div class="order-date">
+          <span class="label">تاريخ الطلب</span>
+          <span class="value">{{ order.createdAt | date: 'dd/MM/yyyy - hh:mm a' }}</span>
+        </div>
+        <span class="order-status" [class]="getStatusClass(order.status)">
+          <i class="bi bi-dot"></i> {{ getStatusLabel(order.status) }}
+        </span>
+      </div>
+
+      
+      <div class="order-items">
+        <div class="order-item" *ngFor="let item of order.items">
+          <div class="order-item__img">
+            <img
+              [src]="getImageUrl(item.product?.images?.[0])"
+              [alt]="item.product?.title"
+              loading="lazy"
+            />
+          </div>
+          <div class="order-item__info">
+            <p class="order-item__name">{{ item.product?.title || 'منتج' }}</p>
+            <p class="order-item__qty">الكمية: {{ item.quantity }}</p>
+          </div>
+          <div class="order-item__price">
+            {{ ((item.product?.price || 0) * item.quantity) | number }} د.ع
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="order-card__footer">
+        <div class="order-shipping-summary" *ngIf="order.shippingAddress">
+          <i class="bi bi-geo-alt"></i>
+          <span>{{ order.shippingAddress.city }} - {{ order.shippingAddress.street }}</span>
+        </div>
+        <div class="total-wrap">
+          <span>الإجمالي:</span>
+          <strong class="order-total">{{ order.totalAmount | number }} د.ع</strong>
+        </div>
+      </div>
+    </div>
+    <app-pagination
+      [totalItems]="orders.length"
+      [currentPage]="currentPage"
+      [pageSize]="pageSize"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    ></app-pagination>
+  </div>
+</section>

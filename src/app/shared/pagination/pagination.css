@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  margin: 24px auto 12px;
+  padding: 12px 16px;
+  border: 1px solid #eee7da;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff 0%, #fffdf9 100%);
+  color: #6f6a61;
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  box-shadow: 0 6px 20px rgba(48, 39, 20, 0.045);
+}
+
+.pagination-controls,
+.pagination-size {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pagination-controls {
+  direction: rtl;
+}
+
+.pagination-controls button,
+.pagination-size select {
+  min-width: 40px;
+  height: 40px;
+  border: 1px solid #eee8dd;
+  border-radius: 10px;
+  background: #fff;
+  color: #554f43;
+  font: inherit;
+}
+
+.pagination-controls button {
+  cursor: pointer;
+  font-weight: 700;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.pagination-controls button:hover:not(:disabled),
+.pagination-controls button.active {
+  border-color: #d8a53d;
+  background: linear-gradient(145deg, #edc45f, #dca539);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(210, 156, 47, 0.2);
+}
+
+.pagination-controls button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.pagination-controls button:disabled {
+  cursor: not-allowed;
+  color: #c4bfb4;
+  background: #faf9f6;
+}
+
+.pagination-ellipsis {
+  min-width: 22px;
+  color: #a7a196;
+  text-align: center;
+}
+
+.pagination-info {
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.pagination-size {
+  color: #888174;
+  white-space: nowrap;
+}
+
+.pagination-size select {
+  min-width: 54px;
+  height: 40px;
+  padding: 0 9px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .pagination {
+    justify-content: center;
+    gap: 9px;
+    margin: 20px auto 10px;
+    padding: 10px 12px;
+  }
+
+  .pagination-info {
+    text-align: center;
+  }
+
+  .pagination-controls {
+    gap: 4px;
+  }
+
+  .pagination-controls button {
+    min-width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+
+  .pagination-size select {
+    min-width: 50px;
+    height: 36px;
+  }
+}

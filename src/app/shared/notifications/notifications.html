@@ -1,0 +1,68 @@
+<div class="toast-container" dir="rtl">
+  <div
+    class="toast"
+    *ngFor="let toast of toasts; trackBy: trackById"
+    [class]="'toast toast--' + toast.type"
+    [attr.role]="toast.type === 'error' ? 'alert' : 'status'"
+    [attr.aria-live]="toast.type === 'error' ? 'assertive' : 'polite'"
+  >
+
+    
+    <div class="toast-icon">
+      <ng-container [ngSwitch]="toast.type">
+
+        <i
+          *ngSwitchCase="'success'"
+          class="bi bi-check-circle-fill"
+        ></i>
+
+        <i
+          *ngSwitchCase="'error'"
+          class="bi bi-x-circle-fill"
+        ></i>
+
+        <i
+          *ngSwitchCase="'warning'"
+          class="bi bi-exclamation-triangle-fill"
+        ></i>
+
+        <i
+          *ngSwitchDefault
+          class="bi bi-info-circle-fill"
+        ></i>
+
+      </ng-container>
+    </div>
+
+ 
+    <div class="toast-content">
+      <span class="toast-title">
+        <ng-container [ngSwitch]="toast.type">
+          <span *ngSwitchCase="'success'">تم بنجاح</span>
+          <span *ngSwitchCase="'error'">حدث خطأ</span>
+          <span *ngSwitchCase="'warning'">تنبيه</span>
+          <span *ngSwitchDefault>معلومة</span>
+        </ng-container>
+      </span>
+
+      <span class="toast-msg">
+        {{ toast.message }}
+      </span>
+    </div>
+
+ 
+    <button
+      class="toast-close"
+      (click)="dismiss(toast.id)"
+      aria-label="إغلاق"
+    >
+      <i class="bi bi-x-lg"></i>
+    </button>
+
+    <div
+      class="toast-progress"
+      aria-hidden="true"
+      [style.animation-duration]="(toast.duration || 2000) + 'ms'"
+    ></div>
+  </div>
+</div>

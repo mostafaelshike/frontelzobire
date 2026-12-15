@@ -1,0 +1,210 @@
+<section class="profile-page" dir="rtl">
+  <div class="profile-shimmer" *ngIf="isLoading" aria-hidden="true">
+    <div class="profile-shimmer__card">
+      <div class="shimmer profile-shimmer__avatar"></div>
+      <div class="shimmer profile-shimmer__line profile-shimmer__line--title"></div>
+      <div class="shimmer profile-shimmer__line profile-shimmer__line--short"></div>
+      <div class="profile-shimmer__fields">
+        <div class="shimmer profile-shimmer__field" *ngFor="let item of [1,2,3,4]"></div>
+      </div>
+      <div class="shimmer profile-shimmer__button"></div>
+    </div>
+    <div class="profile-shimmer__links">
+      <div class="shimmer profile-shimmer__line profile-shimmer__line--title"></div>
+      <div class="shimmer profile-shimmer__link" *ngFor="let item of [1,2,3,4]"></div>
+    </div>
+  </div>
+
+  
+  <div class="error-state" *ngIf="errorMessage && !isLoading && !user">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <p>{{ errorMessage }}</p>
+    <button class="btn-retry" (click)="ngOnInit()">
+      <i class="bi bi-arrow-clockwise"></i> إعادة المحاولة
+    </button>
+  </div>
+
+  
+  <div class="profile-wrapper fade-in" *ngIf="!isLoading && user">
+
+    
+    <div class="profile-card">
+
+      
+      <div class="profile-badge">
+        <i class="bi bi-shield-check-fill"></i>
+        عضو موثّق
+      </div>
+
+      
+      <div class="avatar-ring">
+        <div class="avatar-circle">
+          <span>{{ getInitials(user.name) }}</span>
+        </div>
+      </div>
+
+      
+      <h1 class="profile-name">{{ user.name }}</h1>
+      <p class="profile-role">
+        <i class="bi bi-star-fill"></i>
+        عضو في متجر الزبير
+      </p>
+
+      
+      <div class="profile-divider"></div>
+
+      
+      <div class="profile-fields">
+
+        <div class="field-item">
+          <span class="field-icon">
+            <i class="bi bi-person-fill"></i>
+          </span>
+          <div class="field-body">
+            <span class="field-label">الاسم الكامل</span>
+            <span class="field-value">{{ user.name }}</span>
+          </div>
+        </div>
+
+        <div class="field-item">
+          <span class="field-icon">
+            <i class="bi bi-envelope-fill"></i>
+          </span>
+          <div class="field-body">
+            <span class="field-label">البريد الإلكتروني</span>
+            <span class="field-value">{{ user.email }}</span>
+          </div>
+        </div>
+
+        <div class="field-item">
+          <span class="field-icon">
+            <i class="bi bi-phone-fill"></i>
+          </span>
+          <div class="field-body">
+            <span class="field-label">رقم الهاتف</span>
+            <span class="field-value">{{ user.phone }}</span>
+          </div>
+        </div>
+
+        <div class="field-item">
+          <span class="field-icon field-icon--muted">
+            <i class="bi bi-fingerprint"></i>
+          </span>
+          <div class="field-body">
+            <span class="field-label">رقم المستخدم</span>
+            <span class="field-value id-value">#{{ user._id | slice:0:16 }}...</span>
+          </div>
+        </div>
+
+      </div>
+
+      
+      <div class="profile-actions">
+        <a routerLink="/orders" class="btn-orders">
+          <i class="bi bi-bag-fill"></i>
+          طلباتي
+        </a>
+        <button class="btn-logout" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i>
+          تسجيل الخروج
+        </button>
+      </div>
+
+    </div>
+
+    
+    <div class="quick-links">
+      <h2 class="ql-title">
+        <i class="bi bi-grid-fill"></i>
+        اختصارات سريعة
+      </h2>
+
+      <a routerLink="/orders" class="ql-item">
+        <span class="ql-icon ql-icon--gold">
+          <i class="bi bi-bag-check-fill"></i>
+        </span>
+        <div class="ql-body">
+          <p class="ql-name">طلباتي</p>
+          <p class="ql-desc">تتبع طلباتك الحالية والسابقة</p>
+        </div>
+        <i class="bi bi-chevron-left ql-arrow"></i>
+      </a>
+
+      <a routerLink="/product" class="ql-item">
+        <span class="ql-icon ql-icon--blue">
+          <i class="bi bi-shop-window"></i>
+        </span>
+        <div class="ql-body">
+          <p class="ql-name">المنتجات</p>
+          <p class="ql-desc">تصفح مجموعتنا الكاملة</p>
+        </div>
+        <i class="bi bi-chevron-left ql-arrow"></i>
+      </a>
+
+      <a routerLink="/category" class="ql-item">
+        <span class="ql-icon ql-icon--purple">
+          <i class="bi bi-tags-fill"></i>
+        </span>
+        <div class="ql-body">
+          <p class="ql-name">الأقسام</p>
+          <p class="ql-desc">تسوق حسب القسم المناسب لك</p>
+        </div>
+        <i class="bi bi-chevron-left ql-arrow"></i>
+      </a>
+
+      <a routerLink="/consulting" class="ql-item">
+        <span class="ql-icon ql-icon--green">
+          <i class="bi bi-chat-dots-fill"></i>
+        </span>
+        <div class="ql-body">
+          <p class="ql-name">الاستشارات</p>
+          <p class="ql-desc">احصل على نصيحة متخصصة</p>
+        </div>
+        <i class="bi bi-chevron-left ql-arrow"></i>
+      </a>
+
+      <a routerLink="/brands" class="ql-item">
+        <span class="ql-icon ql-icon--orange">
+          <i class="bi bi-award-fill"></i>
+        </span>
+        <div class="ql-body">
+          <p class="ql-name">الماركات</p>
+          <p class="ql-desc">استكشف أفضل الماركات العالمية</p>
+        </div>
+        <i class="bi bi-chevron-left ql-arrow"></i>
+      </a>
+
+    </div>
+
+  </div>
+
+</section>
+
+<div
+  class="logout-dialog-backdrop"
+  *ngIf="showLogoutConfirmation"
+  (click)="cancelLogout()"
+>
+  <section
+    class="logout-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="logout-dialog-title"
+    aria-describedby="logout-dialog-description"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="logout-dialog__icon">
+      <i class="bi bi-box-arrow-right"></i>
+    </div>
+    <h2 id="logout-dialog-title">تأكيد تسجيل الخروج</h2>
+    <p id="logout-dialog-description">هل أنت متأكد من رغبتك في تسجيل الخروج؟</p>
+    <div class="logout-dialog__actions">
+      <button type="button" class="logout-dialog__cancel" (click)="cancelLogout()">
+        إلغاء
+      </button>
+      <button type="button" class="logout-dialog__confirm" (click)="confirmLogout()">
+        نعم، تسجيل الخروج
+      </button>
+    </div>
+  </section>
+</div>

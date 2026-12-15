@@ -1,0 +1,310 @@
+
+<section class="products-page" dir="rtl">
+
+  <div class="products-toolbar">
+
+    <div class="search-box">
+      <input
+        type="text"
+        id="products-search"
+        placeholder="ابحث عن منتج..."
+        [value]="searchQuery"
+        (input)="onSearch($any($event.target).value)"
+      />
+
+      <button
+        class="search-btn"
+        type="button"
+        (click)="onSearch(searchQuery)"
+        aria-label="بحث"
+      >
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="mobile-filter-toggle"
+      (click)="toggleFilters()"
+      [attr.aria-expanded]="isFiltersOpen"
+      aria-controls="products-filters"
+    >
+      <i class="bi bi-funnel"></i>
+      <span>الفلاتر</span>
+      <i class="bi" [class.bi-chevron-down]="!isFiltersOpen" [class.bi-chevron-up]="isFiltersOpen"></i>
+    </button>
+
+    <div class="sort-dropdown">
+      <select
+        [value]="currentSort"
+        (change)="onSort($any($event.target).value)"
+      >
+        <option value="الأحدث">الأحدث</option>
+        <option value="الأقل سعرًا">الأقل سعرًا</option>
+        <option value="الأعلى سعرًا">الأعلى سعرًا</option>
+        <option value="الأكثر مبيعًا">الأكثر مبيعًا</option>
+      </select>
+    </div>
+
+  </div>
+
+  <div class="products-layout">
+
+    <button
+      type="button"
+      class="filters-backdrop"
+      *ngIf="isFiltersOpen"
+      (click)="closeFilters()"
+      aria-label="إغلاق الفلاتر"
+    ></button>
+
+    <aside id="products-filters" class="filters-sidebar" [class.open]="isFiltersOpen">
+      <div class="filters-sidebar__header">
+        <h3>تصفية المنتجات</h3>
+        <button type="button" class="filters-sidebar__close" (click)="closeFilters()" aria-label="إغلاق الفلاتر">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="clear-filters-button"
+        (click)="clearFilters()"
+        [disabled]="!selectedCategory && !selectedBrand"
+      >
+        <i class="bi bi-x-circle"></i>
+        إلغاء الفلاتر
+      </button>
+
+      <div class="filter-group">
+
+        <h4 class="filter-title">
+          <i class="bi bi-grid"></i>
+          الأقسام
+        </h4>
+
+        <div *ngIf="isCategoriesLoading" aria-hidden="true">
+          <div
+            class="shimmer shimmer-text"
+            *ngFor="let i of [1,2,3]"
+            style="width:80%; margin-bottom:12px;"
+          ></div>
+        </div>
+
+        <div class="fade-in" *ngIf="!isCategoriesLoading">
+        <label class="filter-item filter-item--all" [class.selected]="selectedCategory === ''">
+          <input
+            type="radio"
+            name="category"
+            [checked]="selectedCategory === ''"
+            (change)="filterByCategory('')"
+          />
+          <span>الكل</span>
+        </label>
+
+        <label
+          class="filter-item"
+          *ngFor="let cat of categories"
+          [class.selected]="selectedCategory === cat._id"
+        >
+          <input
+            type="radio"
+            name="category"
+            [checked]="selectedCategory === cat._id"
+            (change)="filterByCategory(cat._id)"
+          />
+
+          <span>{{ cat.name }}</span>
+        </label>
+        </div>
+
+      </div>
+
+      <div class="filter-group">
+
+        <h4 class="filter-title">
+          <i class="bi bi-tags"></i>
+          الماركات
+        </h4>
+
+        <div *ngIf="isBrandsLoading" aria-hidden="true">
+          <div
+            class="shimmer shimmer-text"
+            *ngFor="let i of [1,2,3]"
+            style="width:70%; margin-bottom:12px;"
+          ></div>
+        </div>
+
+        <div class="fade-in" *ngIf="!isBrandsLoading">
+        <label class="filter-item filter-item--all" [class.selected]="selectedBrand === ''">
+          <input
+            type="radio"
+            name="brand"
+            [checked]="selectedBrand === ''"
+            (change)="filterByBrand('')"
+          />
+          <span>الكل</span>
+        </label>
+
+        <label
+          class="filter-item"
+          *ngFor="let brand of brands"
+          [class.selected]="selectedBrand === brand._id"
+        >
+          <input
+            type="radio"
+            name="brand"
+            [checked]="selectedBrand === brand._id"
+            (change)="filterByBrand(brand._id)"
+          />
+
+          <span>{{ brand.name }}</span>
+        </label>
+        </div>
+
+      </div>
+
+    </aside>
+
+    <div class="products-area">
+
+      <div
+        class="products-grid"
+        *ngIf="isLoading"
+      >
+
+        <div
+          class="shimmer-card"
+          *ngFor="let i of shimmerArr"
+        >
+          <div class="shimmer shimmer-img"></div>
+
+          <div class="shimmer shimmer-line"></div>
+
+          <div class="shimmer shimmer-line-sm"></div>
+
+          <div class="shimmer shimmer-price"></div>
+        </div>
+
+      </div>
+
+      <p
+        class="error-msg"
+        *ngIf="errorMessage && !isLoading"
+      >
+        {{ errorMessage }}
+      </p>
+
+      <p
+        class="empty-msg"
+        *ngIf="
+          !isLoading &&
+          filteredProducts.length === 0 &&
+          !errorMessage
+        "
+      >
+        لا توجد منتجات مطابقة
+      </p>
+
+      <div
+        class="products-grid fade-in"
+        *ngIf="
+          !isLoading &&
+          filteredProducts.length > 0
+        "
+      >
+
+        <div
+          class="product-card"
+          *ngFor="let product of paginatedProducts; let i = index"
+          [routerLink]="['/product', product._id]"
+          [style.animation-delay.ms]="i * 50"
+        >
+
+          <div class="product-image-container">
+
+           <button
+  type="button"
+  class="wishlist-btn"
+  [class.active]="isInWishlist(product._id)"
+  (click)="$event.stopPropagation(); toggleWishlist(product)"
+  [attr.aria-label]="
+    isInWishlist(product._id)
+      ? 'إزالة من المفضلة'
+      : 'إضافة للمفضلة'
+  "
+>
+  <i
+    class="bi"
+    [class.bi-heart-fill]="isInWishlist(product._id)"
+    [class.bi-heart]="!isInWishlist(product._id)"
+  ></i>
+</button>
+
+            <img
+              [src]="getImageUrl(product.images[0])"
+              [alt]="product.title"
+              loading="lazy"
+            />
+
+          </div>
+
+          <div class="product-info">
+
+            <h3 class="product-name">
+              {{ product.title }}
+            </h3>
+
+            <p class="product-desc">
+              {{ product.description }}
+            </p>
+
+            <div class="product-footer">
+
+              <span class="product-price">
+                {{ product.price | number }}
+                <small>د.ع</small>
+              </span>
+
+              <button
+                type="button"
+                class="add-to-cart"
+                (click)="
+                  $event.stopPropagation();
+                  addToCart(product._id)
+                "
+                aria-label="إضافة للسلة"
+              >
+                <i class="bi bi-cart-plus"></i>
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <app-pagination
+        *ngIf="totalItems > 0 || isLoading"
+        [totalItems]="totalItems"
+        [currentPage]="currentPage"
+        [pageSize]="pageSize"
+        [showWhenSinglePage]="true"
+        [isLoading]="isLoading"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      ></app-pagination>
+
+    </div>
+
+  </div>
+
+</section>
+
+<app-product-detail
+  *ngIf="modalProductId"
+  [productId]="modalProductId"
+  (close)="closeProductModal()"
+></app-product-detail>

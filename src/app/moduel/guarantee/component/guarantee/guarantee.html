@@ -1,0 +1,34 @@
+<section class="guarantee-page" dir="rtl">
+
+  
+  <div class="guarantee-hero">
+    <h1 class="guarantee-title">ضمان منتجاتنا</h1>
+    <p class="guarantee-subtitle">سياسة الضمان والأصالة</p>
+  </div>
+
+  
+  <div class="guarantee-content">
+
+    <div class="guarantee-intro">
+      <h2>منتجات أصلية 100% – ضمانك لجودة عالية</h2>
+      <p>
+        نضمن لك الحصول على منتجات أصلية 100% من العلامات التجارية المعروفة، مع ضمان الاستبدال والاسترجاع في حالة وجود مشكلة في المنتج.
+      </p>
+    </div>
+
+    <h3 class="section-heading">ماذا يشمل ضمان منتجاتنا؟</h3>
+
+    
+    <div class="guarantee-item" *ngFor="let section of sections; let i = index" [class.active]="section.open">
+      <button class="guarantee-header" (click)="toggle(i)">
+        <span>{{ section.title }}</span>
+        <span class="guarantee-icon">{{ section.open ? '−' : '+' }}</span>
+      </button>
+
+      <div class="guarantee-body" [class.open]="section.open">
+        <div [innerHTML]="section.content"></div>
+      </div>
+    </div>
+
+  </div>
+</section>

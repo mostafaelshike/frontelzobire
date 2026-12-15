@@ -1,0 +1,8 @@
+p{
+   color: #6b7280;
+       margin-bottom: 2rem;
+    max-width: none;
+ 
+    font-size: clamp(1.05rem, 1.45vw, 1.3rem);
+    line-height: 1.8;
+}

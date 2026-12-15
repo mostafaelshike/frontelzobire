@@ -1,0 +1,145 @@
+
+.about-page {
+  font-family: 'Cairo', sans-serif;
+  background: #fdfbf7;
+  direction: rtl;
+}
+
+
+.about-hero {
+  background: linear-gradient(180deg, #fdf6e3 0%, #fdfbf7 100%);
+  text-align: center;
+  padding: 60px 20px 40px;
+}
+
+.about-title {
+  font-size: 32px;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin: 0 0 8px;
+}
+
+.about-subtitle {
+  font-size: 15px;
+  color: #c59b27;
+  font-weight: 600;
+  margin: 0;
+}
+
+
+.about-content {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 30px 20px 80px;
+}
+
+
+.about-intro {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.about-intro h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 14px;
+}
+
+.about-intro p {
+  font-size: 15px;
+  color: #555;
+  line-height: 1.8;
+  margin: 0;
+}
+
+
+.about-section {
+  background: #fff;
+  border: 1px solid #f0ece4;
+  border-radius: 16px;
+  padding: 28px 26px;
+  margin-bottom: 22px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.section-icon {
+  width: 32px;
+  height: 32px;
+  background: #fdf6e3;
+  color: #c59b27;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.section-header h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.section-desc {
+  font-size: 14px;
+  color: #666;
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+
+.about-section p {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.75;
+  margin: 0;
+}
+
+.about-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.about-list li {
+  font-size: 14px;
+  color: #444;
+  padding: 7px 0 7px 0;
+  position: relative;
+  padding-right: 22px;
+  line-height: 1.5;
+}
+
+.about-list li::before {
+  content: "•";
+  position: absolute;
+  right: 0;
+  color: #e5b044;
+  font-weight: 700;
+  font-size: 18px;
+  top: 5px;
+}
+
+
+@media (max-width: 600px) {
+  .about-title {
+    font-size: 26px;
+  }
+
+  .about-intro h2 {
+    font-size: 19px;
+  }
+
+  .about-section {
+    padding: 22px 18px;
+  }
+}

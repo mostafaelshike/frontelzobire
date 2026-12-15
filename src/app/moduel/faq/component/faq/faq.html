@@ -1,0 +1,24 @@
+<section class="faq-page" dir="rtl">
+
+  
+  <div class="faq-hero">
+    <h1 class="faq-title">أسئلتكم المتكررة جاوبناهم</h1>
+    <p class="faq-subtitle">إجابات من فريق زبير أونلاين</p>
+  </div>
+
+  
+  <div class="faq-content">
+
+    <div class="faq-item" *ngFor="let faq of faqs; let i = index" [class.active]="faq.open">
+      <button class="faq-question" (click)="toggle(i)">
+        <span>{{ faq.question }}</span>
+        <span class="faq-icon">{{ faq.open ? '−' : '+' }}</span>
+      </button>
+
+      <div class="faq-answer" [class.open]="faq.open">
+        <p>{{ faq.answer }}</p>
+      </div>
+    </div>
+
+  </div>
+</section>

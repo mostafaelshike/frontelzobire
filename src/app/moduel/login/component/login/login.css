@@ -1,0 +1,303 @@
+
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 85vh;
+  padding: 40px 20px;
+  background: radial-gradient(circle at 50% 30%, rgba(229, 176, 68, 0.08), transparent 60%), var(--bg-page);
+  direction: rtl;
+  margin-top: 117px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 32px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+
+.logo-section {
+  margin-bottom: 24px;
+}
+
+.logo {
+  max-width: 210px;
+  height: auto;
+}
+
+.welcome-section {
+  margin-bottom: 28px;
+}
+
+.welcome-section h2 {
+  font-size: 24px;
+  color: var(--text-primary);
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.welcome-section p {
+  font-size: 13.5px;
+  color: var(--primary-color);
+  font-weight: 700;
+}
+
+
+.form-group {
+  text-align: right;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-section);
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+  box-sizing: border-box;
+  transition: all var(--transition-fast);
+}
+
+.form-group input:focus {
+  border-color: var(--primary-color);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(229, 176, 68, 0.14);
+}
+
+.form-group input.ng-invalid.ng-touched {
+  border-color: #c62828;
+}
+
+
+
+.field-error {
+  display: block;
+  margin-top: 6px;
+  color: #c62828;
+  font-size: 12px;
+  text-align: right;
+}
+
+.form-error-message {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-right: 4px solid #c62828;
+  border-radius: var(--radius-sm);
+  background: #fff8f6;
+  color: #9f2424;
+  font-size: 13px;
+  text-align: right;
+}
+
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-left: 44px;
+}
+
+
+.forgot-password {
+  text-align: left;
+  margin-bottom: 24px;
+}
+
+.forgot-password a {
+  font-size: 13px;
+  color: var(--primary-color);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.forgot-password a:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+
+.login-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--primary-gradient);
+  border: none;
+  border-radius: var(--radius-md);
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(229, 176, 68, 0.35);
+  transition: all var(--transition-fast);
+}
+
+.login-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(229, 176, 68, 0.45);
+}
+
+
+.divider {
+  position: relative;
+  text-align: center;
+  margin: 28px 0;
+}
+
+.divider::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--border-color);
+}
+
+.divider span {
+  position: relative;
+  background-color: #ffffff;
+  padding: 0 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+
+.register-link {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.register-link a {
+  color: var(--primary-color);
+  text-decoration: none;
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+.register-link a:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+
+
+.form-group {
+  text-align: right;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+
+.input-with-icon > i:not(.eye-icon) {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 16px;
+  pointer-events: none; 
+  transition: color var(--transition-fast);
+}
+
+
+.form-group input {
+  width: 100%;
+  padding: 13px 45px 13px 16px; 
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-section);
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+  box-sizing: border-box;
+  transition: all var(--transition-fast);
+}
+
+
+.form-group input:focus {
+  border-color: var(--primary-color);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(229, 176, 68, 0.14);
+}
+
+.form-group input:focus ~ i:not(.eye-icon) {
+  color: var(--primary-color);
+}
+
+
+.password-wrapper input {
+  padding-left: 45px; 
+  padding-right: 45px; 
+}
+
+.eye-toggle {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  z-index: 2;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.eye-toggle svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eye-toggle:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.eye-toggle:hover {
+  color: var(--primary-color);
+}

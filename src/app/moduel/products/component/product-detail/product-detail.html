@@ -1,0 +1,342 @@
+```html
+<div class="detail-modal-backdrop" (click)="closeModal()">
+<section class="product-detail-page" dir="rtl" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج" (click)="$event.stopPropagation()">
+  <button type="button" class="detail-modal-close" (click)="closeModal()" aria-label="إغلاق تفاصيل المنتج">
+    <i class="bi bi-x-lg"></i>
+  </button>
+
+  <div class="detail-loading" *ngIf="isLoading">
+
+    <div class="loading-gallery">
+      <div class="skeleton skeleton-image"></div>
+
+      <div class="loading-thumbs">
+        <div
+          class="skeleton skeleton-thumb"
+          *ngFor="let i of [1,2,3,4]"
+        ></div>
+      </div>
+    </div>
+
+    <div class="loading-info">
+      <div class="skeleton skeleton-small"></div>
+      <div class="skeleton skeleton-title"></div>
+      <div class="skeleton skeleton-price"></div>
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-button"></div>
+    </div>
+
+  </div>
+
+  <div
+    class="detail-error"
+    *ngIf="errorMessage && !isLoading"
+  >
+    <div class="error-icon">
+      <i class="bi bi-exclamation-triangle"></i>
+    </div>
+
+    <h3>حدث خطأ</h3>
+
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <div
+    class="product-detail-container fade-in"
+    *ngIf="!isLoading && product"
+  >
+
+    <div class="product-gallery">
+
+      <div class="main-image-card">
+
+        <div class="image-badge">
+          <i class="bi bi-images"></i>
+          صور المنتج
+        </div>
+
+        <img
+          [src]="getImageUrl(selectedImage || product.images?.[0] || '')"
+          [alt]="product.title"
+        />
+
+      </div>
+
+      <div
+        class="product-thumbnails"
+        *ngIf="product.images && product.images.length > 1"
+      >
+
+        <button
+          type="button"
+          class="thumbnail"
+          *ngFor="let img of product.images"
+          [class.active]="selectedImage === img"
+          (click)="selectImage(img)"
+          [attr.aria-label]="'عرض صورة المنتج'"
+        >
+
+          <img
+            [src]="getImageUrl(img)"
+            [alt]="product.title"
+          />
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="product-information">
+
+      <div class="product-meta">
+
+        <span class="meta-item">
+          <i class="bi bi-grid-3x3-gap"></i>
+          {{ getCategoryName(product.category) }}
+        </span>
+
+        <span class="meta-item">
+          <i class="bi bi-tags"></i>
+          {{ getBrandName(product.brand) }}
+        </span>
+
+        <span
+          class="stock-status"
+          [class.available]="!isOutOfStock()"
+          [class.unavailable]="isOutOfStock()"
+        >
+
+          <i
+            class="bi"
+            [class.bi-check-circle-fill]="!isOutOfStock()"
+            [class.bi-x-circle-fill]="isOutOfStock()"
+          ></i>
+
+          {{ isOutOfStock()
+              ? 'غير متوفر'
+              : (product.stockStatus || 'متوفر') }}
+
+        </span>
+
+      </div>
+
+      <h1 class="product-title">
+        {{ product.title }}
+      </h1>
+
+      <div class="price-box">
+
+        <span class="price">
+          {{ product.price | number }}
+        </span>
+
+        <span class="currency">
+          د.ع
+        </span>
+
+      </div>
+
+      <div class="description-section">
+
+        <div class="section-heading">
+
+          <span class="heading-icon">
+            <i class="bi bi-file-text"></i>
+          </span>
+
+          <h2>وصف المنتج</h2>
+
+        </div>
+
+        <p>
+          {{ product.description || 'لا يوجد وصف متاح لهذا المنتج.' }}
+        </p>
+
+      </div>
+
+      <div
+        class="features-section"
+        *ngIf="product.features"
+      >
+
+        <div class="section-heading">
+
+          <span class="heading-icon">
+            <i class="bi bi-shield-check"></i>
+          </span>
+
+          <h2>مميزات المنتج</h2>
+
+        </div>
+
+        <div class="features-grid">
+
+          <div
+            class="feature-card"
+            *ngIf="product.features.isOriginal"
+          >
+
+            <div class="feature-icon green">
+              <i class="bi bi-patch-check"></i>
+            </div>
+
+            <div>
+              <strong>منتج أصلي</strong>
+              <span>منتج أصلي 100%</span>
+            </div>
+
+          </div>
+
+          <div
+            class="feature-card"
+            *ngIf="product.features.warranty"
+          >
+
+            <div class="feature-icon blue">
+              <i class="bi bi-shield-check"></i>
+            </div>
+
+            <div>
+              <strong>الضمان</strong>
+              <span>{{ product.features.warranty }}</span>
+            </div>
+
+          </div>
+
+          <div
+            class="feature-card"
+            *ngIf="product.features.returnPolicy"
+          >
+
+            <div class="feature-icon orange">
+              <i class="bi bi-arrow-counterclockwise"></i>
+            </div>
+
+            <div>
+              <strong>سياسة الإرجاع</strong>
+              <span>{{ product.features.returnPolicy }}</span>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="quantity-section">
+
+        <span class="quantity-label">
+          الكمية
+        </span>
+
+        <div class="quantity-control">
+
+          <button
+            type="button"
+            (click)="decreaseQty()"
+            [disabled]="quantity <= 1"
+            aria-label="تقليل الكمية"
+          >
+            <i class="bi bi-dash"></i>
+          </button>
+
+          <span>
+            {{ quantity }}
+          </span>
+
+          <button
+            type="button"
+            (click)="increaseQty()"
+            [disabled]="isOutOfStock()"
+            aria-label="زيادة الكمية"
+          >
+            <i class="bi bi-plus"></i>
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="product-actions">
+
+        <button
+          type="button"
+          class="add-cart-button"
+          (click)="addToCart()"
+          [disabled]="isAddingToCart || isOutOfStock()"
+        >
+
+          <ng-container *ngIf="!isAddingToCart">
+
+            <i class="bi bi-cart-plus"></i>
+
+            <span>
+              {{ isOutOfStock()
+                ? 'المنتج غير متوفر'
+                : 'أضف إلى السلة' }}
+            </span>
+
+          </ng-container>
+
+          <ng-container *ngIf="isAddingToCart">
+
+            <span class="spinner"></span>
+
+            <span>
+              جارٍ الإضافة...
+            </span>
+
+          </ng-container>
+
+        </button>
+
+        <button
+          type="button"
+          class="wishlist-button"
+          [class.active]="isInWishlist(product._id)"
+          (click)="toggleWishlist()"
+          [attr.aria-label]="
+            isInWishlist(product._id)
+              ? 'إزالة من المفضلة'
+              : 'إضافة للمفضلة'
+          "
+        >
+
+          <i
+            class="bi"
+            [class.bi-heart-fill]="isInWishlist(product._id)"
+            [class.bi-heart]="!isInWishlist(product._id)"
+          ></i>
+
+        </button>
+
+      </div>
+
+      <div class="trust-info">
+
+        <div>
+          <i class="bi bi-truck"></i>
+          <span>توصيل سريع</span>
+        </div>
+
+        <div>
+          <i class="bi bi-shield-check"></i>
+          <span>منتجات موثوقة</span>
+        </div>
+
+        <div>
+          <i class="bi bi-headset"></i>
+          <span>دعم العملاء</span>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+</div>
+```

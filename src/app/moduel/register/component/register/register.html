@@ -1,0 +1,205 @@
+<div class="register-container">
+  <div class="register-card">
+
+    
+    <div class="logo-section">
+      <img src="assets/images/logo-header.svg" alt="Zubair Online Logo" class="logo" />
+    </div>
+
+    
+    <div class="welcome-section">
+      <h2><i class="bi bi-stars text-gold"></i> إنشاء حساب جديد</h2>
+      <p>أنشئ حسابك الفاخر للبدء بتجربة تسوق فريدة</p>
+    </div>
+
+    
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" (input)="errorMessage = ''" novalidate>
+      
+      <div class="form-group">
+        <label for="fullName" class="form-label">
+          <i class="bi bi-person-fill text-gold"></i> الاسم الكامل
+        </label>
+        <div class="input-with-icon">
+          <i class="bi bi-person"></i>
+          <input
+            type="text"
+            id="fullName"
+            formControlName="fullName"
+            placeholder="الاسم الثلاثي"
+            autocomplete="name"
+            dir="rtl"
+            class="form-control"
+          />
+        </div>
+        @if (registerForm.get('fullName')?.touched && registerForm.get('fullName')?.hasError('required')) {
+          <small class="field-error">الاسم الكامل مطلوب</small>
+        }
+        @if (registerForm.get('fullName')?.touched && registerForm.get('fullName')?.hasError('minlength')) {
+          <small class="field-error">الاسم يجب أن يكون 3 أحرف على الأقل</small>
+        }
+        @if (registerForm.get('fullName')?.touched && registerForm.get('fullName')?.hasError('whitespace')) {
+          <small class="field-error">يرجى إدخال الاسم بشكل صحيح</small>
+        }
+      </div>
+
+      
+      <div class="form-group">
+        <label for="email" class="form-label">
+          <i class="bi bi-envelope-fill text-gold"></i> البريد الإلكتروني
+        </label>
+        <div class="input-with-icon">
+          <i class="bi bi-envelope"></i>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            placeholder="name@example.com"
+            autocomplete="email"
+            dir="ltr"
+            class="form-control"
+          />
+        </div>
+        @if (registerForm.get('email')?.touched && registerForm.get('email')?.hasError('required')) {
+          <small class="field-error">البريد الإلكتروني مطلوب</small>
+        }
+        @if (registerForm.get('email')?.touched && registerForm.get('email')?.hasError('email')) {
+          <small class="field-error">صيغة البريد الإلكتروني غير صحيحة</small>
+        }
+        @if (registerForm.get('email')?.touched && registerForm.get('email')?.hasError('whitespace')) {
+          <small class="field-error">يرجى إدخال البريد الإلكتروني بشكل صحيح</small>
+        }
+      </div>
+
+      
+      <div class="form-group">
+        <label for="phone" class="form-label">
+          <i class="bi bi-phone-fill text-gold"></i> رقم الجوال
+        </label>
+        <div class="input-with-icon">
+          <i class="bi bi-phone"></i>
+          <input
+            type="text"
+            id="phone"
+            formControlName="phone"
+            placeholder="07XXXXXXXXX"
+            inputmode="tel"
+            autocomplete="tel"
+            dir="rtl"
+            class="form-control"
+          />
+        </div>
+        @if (registerForm.get('phone')?.touched && registerForm.get('phone')?.hasError('required')) {
+          <small class="field-error">رقم الجوال مطلوب</small>
+        }
+        @if (registerForm.get('phone')?.touched && registerForm.get('phone')?.hasError('invalidPhone')) {
+          <small class="field-error">صيغة رقم الجوال غير صحيحة</small>
+        }
+        @if (registerForm.get('phone')?.touched && registerForm.get('phone')?.hasError('whitespace')) {
+          <small class="field-error">يرجى إدخال رقم جوال صحيح</small>
+        }
+      </div>
+
+      
+      <div class="form-group">
+        <label for="password" class="form-label">
+          <i class="bi bi-lock-fill text-gold"></i> كلمة المرور
+        </label>
+        <div class="input-with-icon password-wrapper">
+          <i class="bi bi-lock"></i>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            placeholder="********"
+            autocomplete="new-password"
+            class="form-control"
+          />
+          <button
+            type="button"
+            class="eye-toggle"
+            (click)="toggleShowPassword()"
+            [attr.aria-label]="showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'"
+            [attr.aria-pressed]="showPassword">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+              @if (showPassword) {
+                <path d="m3 3 18 18"></path>
+              }
+            </svg>
+          </button>
+        </div>
+        @if (registerForm.get('password')?.touched && registerForm.get('password')?.hasError('required')) {
+          <small class="field-error">كلمة المرور مطلوبة</small>
+        }
+        @if (registerForm.get('password')?.touched && registerForm.get('password')?.hasError('minlength')) {
+          <small class="field-error">كلمة المرور يجب أن تكون 6 أحرف على الأقل</small>
+        }
+        @if (registerForm.get('password')?.touched && registerForm.get('password')?.hasError('whitespace')) {
+          <small class="field-error">يرجى إدخال كلمة مرور صحيحة</small>
+        }
+      </div>
+
+      
+      <div class="form-group">
+        <label for="confirmPassword" class="form-label">
+          <i class="bi bi-shield-lock-fill text-gold"></i> تأكيد كلمة المرور
+        </label>
+        <div class="input-with-icon password-wrapper">
+          <i class="bi bi-shield-lock"></i>
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            id="confirmPassword"
+            formControlName="confirmPassword"
+            placeholder="********"
+            autocomplete="new-password"
+            class="form-control"
+          />
+          <button
+            type="button"
+            class="eye-toggle"
+            (click)="toggleShowConfirmPassword()"
+            [attr.aria-label]="showConfirmPassword ? 'إخفاء تأكيد كلمة المرور' : 'إظهار تأكيد كلمة المرور'"
+            [attr.aria-pressed]="showConfirmPassword">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+              @if (showConfirmPassword) {
+                <path d="m3 3 18 18"></path>
+              }
+            </svg>
+          </button>
+        </div>
+        @if (registerForm.get('confirmPassword')?.touched && registerForm.get('confirmPassword')?.hasError('required')) {
+          <small class="field-error">تأكيد كلمة المرور مطلوب</small>
+        }
+        @if (registerForm.get('confirmPassword')?.touched && registerForm.errors?.['passwordMismatch']) {
+          <small class="field-error">كلمتا المرور غير متطابقتين</small>
+        }
+      </div>
+
+      
+      @if (errorMessage) {
+        <div class="form-error-message" role="alert" aria-live="assertive">{{ errorMessage }}</div>
+      }
+
+      <button type="submit" class="register-btn" [disabled]="isSubmitting || registrationComplete">
+        <i class="bi bi-person-check-fill"></i>
+        <span>{{ isSubmitting ? 'جارٍ إنشاء الحساب...' : registrationComplete ? 'تم إنشاء الحساب' : 'إنشاء الحساب' }}</span>
+      </button>
+
+    </form>
+
+    
+    <div class="divider">
+      <span>أو</span>
+    </div>
+
+    
+    <div class="login-link">
+      <span>لديك حساب بالفعل؟ </span>
+      <a routerLink="/login"><i class="bi bi-box-arrow-in-left"></i> تسجيل الدخول</a>
+    </div>
+
+  </div>
+</div>

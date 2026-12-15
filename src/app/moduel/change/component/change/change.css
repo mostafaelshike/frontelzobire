@@ -1,0 +1,150 @@
+
+.exchange-page {
+  font-family: 'Cairo', sans-serif;
+  background: #fdfbf7;
+  direction: rtl;
+}
+
+
+.exchange-hero {
+  background: linear-gradient(180deg, #fdf6e3 0%, #fdfbf7 100%);
+  text-align: center;
+  padding: 60px 20px 40px;
+}
+
+.exchange-title {
+  font-size: 32px;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin: 0 0 8px;
+}
+
+.exchange-subtitle {
+  font-size: 15px;
+  color: #c59b27;
+  font-weight: 600;
+  margin: 0;
+}
+
+
+.exchange-content {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 20px 20px 80px;
+}
+
+.exchange-intro {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.exchange-intro h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 12px;
+}
+
+.exchange-intro p {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.policy-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 18px;
+  text-align: center;
+}
+
+
+.accordion-item {
+  background: #fff;
+  border: 1px solid #f0ece4;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+.accordion-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  background: none;
+  border: none;
+  font-family: 'Cairo', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+  cursor: pointer;
+  text-align: right;
+}
+
+.accordion-icon {
+  font-size: 18px;
+}
+
+.accordion-arrow {
+  margin-right: auto;
+  font-size: 14px;
+  color: #999;
+  transition: transform 0.25s ease;
+}
+
+.accordion-item.open .accordion-arrow {
+  transform: rotate(180deg);
+}
+
+.accordion-body {
+  display: none;
+  padding: 0 18px 18px;
+}
+
+.accordion-item.open .accordion-body {
+  display: block;
+}
+
+.accordion-body p {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.75;
+  margin: 0;
+}
+
+.accordion-body ul {
+  margin: 0;
+  padding: 0 18px 0 0;
+}
+
+.accordion-body li {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.7;
+  margin-bottom: 8px;
+}
+
+.accordion-body strong {
+  color: #c59b27;
+}
+
+
+@media (max-width: 600px) {
+  .exchange-title {
+    font-size: 26px;
+  }
+
+  .exchange-intro h2 {
+    font-size: 18px;
+  }
+
+  .accordion-header {
+    font-size: 14px;
+    padding: 14px 16px;
+  }
+}
