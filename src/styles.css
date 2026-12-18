@@ -455,3 +455,47 @@ router-outlet + * {
     animation: none;
   }
 }
+
+img, svg, video, canvas {
+  max-width: 100%;
+}
+
+table {
+  width: 100%;
+}
+
+input, button, textarea, select {
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --space-page: 16px;
+  }
+
+  body {
+    font-size: 15px;
+  }
+
+  [dir="rtl"] table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .container,
+  .page-container,
+  .content-container {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    line-height: 1.55;
+  }
+
+  button, .btn-primary, .btn-outline, .btn-secondary {
+    min-height: 44px;
+  }
+}
