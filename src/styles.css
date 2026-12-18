@@ -42,8 +42,12 @@
   --status-warning-bg: #fffbe6;
   --status-info: #3b82f6;
   --status-info-bg: #eff6ff;
-  --wishlist-pink: #f43f5e;
-  --wishlist-soft-bg: #fff1f2;
+  --font-display: 'Cairo', sans-serif;
+  --type-hero: clamp(2.6rem, 5vw, 4.6rem);
+  --type-h1: clamp(1.8rem, 3vw, 2.6rem);
+  --type-h2: clamp(1.45rem, 2.2vw, 2rem);
+  --type-body: 1rem;
+  --space-page: clamp(20px, 4vw, 56px);
 
   
   --radius-xs: 8px;
@@ -80,12 +84,29 @@ html {
 }
 
 body {
-  background-color: var(--bg-page);
+  background:
+    radial-gradient(1200px 420px at 100% -10%, rgba(229, 176, 68, 0.14), transparent 55%),
+    var(--bg-page);
   color: var(--text-primary);
   direction: rtl;
   min-height: 100vh;
-  line-height: 1.65;
+  line-height: 1.7;
   overflow-x: hidden;
+  font-size: var(--type-body);
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+router-outlet + * {
+  display: block;
+  animation: pageIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 

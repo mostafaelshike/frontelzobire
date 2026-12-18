@@ -2,9 +2,8 @@ import { ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
 import { forkJoin, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
-import { ApiService, Product } from '../../../../core/api.service';
+import { ApiService, Product, discountPercent, isLimitedStock, originalListPrice } from '../../../../core/api.service';
 import { AuthService } from '../../../../core/auth.service';
-import { FavoritesService } from '../../../../core/favorites.service';
 import { NotificationService } from '../../../../core/notification.service';
 
 export interface ProductSection {
@@ -37,7 +36,6 @@ export class Home implements OnInit, OnDestroy {
 
   constructor(
     private readonly apiService: ApiService,
-    public readonly favoritesService: FavoritesService,
     private readonly auth: AuthService,
     private readonly notif: NotificationService,
     private readonly changeDetector: ChangeDetectorRef
@@ -158,20 +156,22 @@ export class Home implements OnInit, OnDestroy {
 
 
 
-  toggleWishlist(product: Product): void {
-    if (!product) {
-      return;
-    }
-
-    this.favoritesService.toggleFavorite(product);
+  listPrice(product: Product): number | null {
+    return originalListPrice(product);
   }
 
-  isInWishlist(productId: string): boolean {
-    return this.favoritesService.isInFavorites(productId);
-
+  discountOf(product: Product): number {
+    return discountPercent(product);
   }
 
+  isLimited(product: Product): boolean {
+    return isLimitedStock(product);
+  }
 
+  stockLabel(product: Product): string {
+    const status = product.stockStatus || 'متوفر';
+    return status.includes('جاهز للشحن') ? 'متوفر' : status;
+  }
 
   getImageUrl(path?: string): string {
     return this.apiService.getImageUrl(path || '');

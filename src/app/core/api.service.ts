@@ -32,7 +32,30 @@ export interface Product {
     returnPolicy: string;
     warranty: string;
   };
+  originalPrice?: number;
+  compareAtPrice?: number;
   createdAt?: string;
+}
+
+export function originalListPrice(product: Product): number | null {
+  const original = Number(product.originalPrice ?? product.compareAtPrice ?? 0);
+  if (!original || original <= product.price) {
+    return null;
+  }
+  return original;
+}
+
+export function discountPercent(product: Product): number {
+  const original = originalListPrice(product);
+  if (!original) {
+    return 0;
+  }
+  return Math.round((1 - product.price / original) * 100);
+}
+
+export function isLimitedStock(product: Product): boolean {
+  const status = (product.stockStatus || '').toLowerCase();
+  return status.includes('غير') || status.includes('نفد') || status.includes('out');
 }
 
 export interface CartItem {

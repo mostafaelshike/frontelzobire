@@ -176,60 +176,22 @@
             *ngFor="let product of paginatedProducts"
             (click)="goToProduct(product._id)"
           >
-            
-            <div class="product-image-container">
-              <span
-                class="badge-stock"
-                *ngIf="product.stockStatus && product.stockStatus !== 'متوفر — جاهز للشحن'"
-              >
-                <i class="bi bi-clock-history"></i> {{ product.stockStatus }}
-              </span>
-
-              <button
-                type="button"
-                class="wishlist-btn"
-                [class.active]="isInWishlist(product._id)"
-                (click)="toggleWishlist(product, $event)"
-                [attr.aria-label]="isInWishlist(product._id) ? 'إزالة من المفضلة' : 'إضافة للمفضلة'"
-              >
-                <i
-                  class="bi"
-                  [class.bi-heart-fill]="isInWishlist(product._id)"
-                  [class.bi-heart]="!isInWishlist(product._id)"
-                ></i>
-              </button>
-
-              <img
-                [src]="getImageUrl(product.images?.[0])"
-                [alt]="product.title"
-                loading="lazy"
-              />
-
-              <div class="image-overlay">
-                <span><i class="bi bi-eye"></i> عرض التفاصيل</span>
-              </div>
+            <div class="product-media">
+              <span class="sale-badge" *ngIf="discountOf(product) as off">خصم {{ off }}%</span>
+              <span class="stock-pill" [class.low]="isLimited(product)">{{ stockLabel(product) }}</span>
+              <img [src]="getImageUrl(product.images[0] || '')" [alt]="product.title" loading="lazy" />
             </div>
-
-            <div class="product-info">
-              <h3 class="product-name">{{ product.title }}</h3>
-              <p class="product-desc">
-                {{ product.description || 'منتج أصلي معتمد بجودة عالية' }}
-              </p>
-
-              <div class="product-footer">
-                <div class="price-wrapper">
-                  <span class="product-price">{{ product.price | number }}</span>
-                  <span class="currency">د.ع</span>
+            <div class="product-body">
+              <h3>{{ product.title }}</h3>
+              <div class="price-row">
+                <div class="price">
+                  <strong>{{ product.price | number }}</strong>
+                  <small>د.ع</small>
+                  <del *ngIf="listPrice(product) as old">{{ old | number }}</del>
                 </div>
-
-                <button
-                  type="button"
-                  class="add-to-cart"
-                  (click)="addToCart(product, $event)"
-                  aria-label="إضافة إلى السلة"
-                  title="إضافة إلى السلة"
-                >
-                  <i class="bi bi-bag-plus-fill"></i>
+                <button type="button" class="add-btn" (click)="addToCart(product, $event)" aria-label="إضافة إلى السلة">
+                  <i class="bi bi-bag-plus"></i>
+                  <span>أضف</span>
                 </button>
               </div>
             </div>

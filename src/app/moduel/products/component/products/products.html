@@ -1,6 +1,12 @@
 
 <section class="products-page" dir="rtl">
 
+  <header class="catalog-intro">
+    <p class="eyebrow">المتجر</p>
+    <h1>كل المنتجات</h1>
+    <p>اختاري ما يناسبك من التشكيلة الأصلية، مع بحث وتصفية واضحة.</p>
+  </header>
+
   <div class="products-toolbar">
 
     <div class="search-box">
@@ -214,75 +220,32 @@
         "
       >
 
-        <div
+        <article
           class="product-card"
           *ngFor="let product of paginatedProducts; let i = index"
           [routerLink]="['/product', product._id]"
-          [style.animation-delay.ms]="i * 50"
+          [style.animation-delay.ms]="i * 40"
         >
-
-          <div class="product-image-container">
-
-           <button
-  type="button"
-  class="wishlist-btn"
-  [class.active]="isInWishlist(product._id)"
-  (click)="$event.stopPropagation(); toggleWishlist(product)"
-  [attr.aria-label]="
-    isInWishlist(product._id)
-      ? 'إزالة من المفضلة'
-      : 'إضافة للمفضلة'
-  "
->
-  <i
-    class="bi"
-    [class.bi-heart-fill]="isInWishlist(product._id)"
-    [class.bi-heart]="!isInWishlist(product._id)"
-  ></i>
-</button>
-
-            <img
-              [src]="getImageUrl(product.images[0])"
-              [alt]="product.title"
-              loading="lazy"
-            />
-
+          <div class="product-media">
+            <span class="sale-badge" *ngIf="discountOf(product) as off">خصم {{ off }}%</span>
+            <span class="stock-pill" [class.low]="isLimited(product)">{{ stockLabel(product) }}</span>
+            <img [src]="getImageUrl(product.images[0] || '')" [alt]="product.title" loading="lazy" />
           </div>
-
-          <div class="product-info">
-
-            <h3 class="product-name">
-              {{ product.title }}
-            </h3>
-
-            <p class="product-desc">
-              {{ product.description }}
-            </p>
-
-            <div class="product-footer">
-
-              <span class="product-price">
-                {{ product.price | number }}
+          <div class="product-body">
+            <h3>{{ product.title }}</h3>
+            <div class="price-row">
+              <div class="price">
+                <strong>{{ product.price | number }}</strong>
                 <small>د.ع</small>
-              </span>
-
-              <button
-                type="button"
-                class="add-to-cart"
-                (click)="
-                  $event.stopPropagation();
-                  addToCart(product._id)
-                "
-                aria-label="إضافة للسلة"
-              >
-                <i class="bi bi-cart-plus"></i>
+                <del *ngIf="listPrice(product) as old">{{ old | number }}</del>
+              </div>
+              <button type="button" class="add-btn" (click)="$event.stopPropagation(); addToCart(product._id)" aria-label="إضافة للسلة">
+                <i class="bi bi-bag-plus"></i>
+                <span>أضف</span>
               </button>
-
             </div>
-
           </div>
-
-        </div>
+        </article>
 
       </div>
 

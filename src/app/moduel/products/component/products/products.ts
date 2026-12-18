@@ -8,12 +8,14 @@ import {
   ApiService,
   Product,
   Category,
-  Brand
+  Brand,
+  discountPercent,
+  isLimitedStock,
+  originalListPrice
 } from '../../../../core/api.service';
 
 import { NotificationService } from '../../../../core/notification.service';
 import { AuthService } from '../../../../core/auth.service';
-import { FavoritesService } from '../../../../core/favorites.service';
 
 @Component({
   selector: 'app-products',
@@ -51,7 +53,6 @@ export class Products implements OnInit, OnDestroy {
     private readonly apiService: ApiService,
     private readonly notif: NotificationService,
     private readonly auth: AuthService,
-    public readonly favoritesService: FavoritesService,
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly changeDetector: ChangeDetectorRef
@@ -248,12 +249,21 @@ export class Products implements OnInit, OnDestroy {
     this.loadProductsFromBackend();
   }
 
-  isInWishlist(id: string): boolean {
-    return this.favoritesService.isInFavorites(id);
+  listPrice(product: Product): number | null {
+    return originalListPrice(product);
   }
 
-  toggleWishlist(product: Product): void {
-    this.favoritesService.toggleFavorite(product);
+  discountOf(product: Product): number {
+    return discountPercent(product);
+  }
+
+  isLimited(product: Product): boolean {
+    return isLimitedStock(product);
+  }
+
+  stockLabel(product: Product): string {
+    const status = product.stockStatus || 'متوفر';
+    return status.includes('جاهز للشحن') ? 'متوفر' : status;
   }
 
   addToCart(productId: string): void {

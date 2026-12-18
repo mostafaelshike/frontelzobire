@@ -2,8 +2,7 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, Subject, Subscription, catchError, map, switchMap, throwError, timer } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { ApiService, Category, Product } from '../../../../core/api.service';
-import { FavoritesService } from '../../../../core/favorites.service';
+import { ApiService, Category, Product, discountPercent, isLimitedStock, originalListPrice } from '../../../../core/api.service';
 import { NotificationService } from '../../../../core/notification.service';
 import { AuthService } from '../../../../core/auth.service';
 
@@ -35,7 +34,6 @@ export class Catogery implements OnInit, OnDestroy {
 
   constructor(
     private readonly apiService: ApiService,
-    public readonly favoritesService: FavoritesService,
     private readonly notif: NotificationService,
     private readonly auth: AuthService,
     private readonly router: Router,
@@ -185,13 +183,21 @@ export class Catogery implements OnInit, OnDestroy {
     this.loadProductsPage();
   }
 
-  isInWishlist(productId: string): boolean {
-    return this.favoritesService.isInFavorites(productId);
+  listPrice(product: Product): number | null {
+    return originalListPrice(product);
   }
 
-  toggleWishlist(product: Product, event: Event): void {
-    event.stopPropagation();
-    this.favoritesService.toggleFavorite(product);
+  discountOf(product: Product): number {
+    return discountPercent(product);
+  }
+
+  isLimited(product: Product): boolean {
+    return isLimitedStock(product);
+  }
+
+  stockLabel(product: Product): string {
+    const status = product.stockStatus || 'متوفر';
+    return status.includes('جاهز للشحن') ? 'متوفر' : status;
   }
 
   addToCart(product: Product, event: Event): void {

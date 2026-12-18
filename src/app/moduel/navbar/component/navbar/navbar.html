@@ -34,11 +34,6 @@
         <i class="bi bi-search"></i>
       </button>
 
-      <button type="button" class="nav-icon-btn" (click)="toggleWishlist()" title="المفضلة">
-        <i class="bi bi-heart"></i>
-        <span class="icon-badge wishlist-badge" *ngIf="wishlistCount > 0">{{ wishlistCount }}</span>
-      </button>
-
       <button type="button" class="nav-icon-btn" (click)="toggleCart()" title="السلة">
         <i class="bi bi-bag"></i>
         <span class="icon-badge cart-badge" *ngIf="cartCount > 0">{{ cartCount }}</span>
@@ -73,7 +68,7 @@
           placeholder="ابحث عن منتج، ماركة أو قسم..."
           [(ngModel)]="searchQuery"
           (keydown)="onSearchKeydown($event)"
-          autofocus
+          #searchInput
         >
         <button type="button" *ngIf="searchQuery" (click)="searchQuery = ''">
           <i class="bi bi-x-circle-fill"></i>
@@ -95,7 +90,7 @@
   </div>
 </div>
 
-<div class="nav-overlay" [class.active]="isMenuOpen || isCartOpen || isWishlistOpen || isSearchOpen" (click)="closeAll()"></div>
+<div class="nav-overlay" [class.active]="isMenuOpen || isCartOpen || isSearchOpen" (click)="closeAll()"></div>
 
 <div class="nav-side" dir="rtl" [class.open]="isMenuOpen">
   <div class="nav-side-header">
@@ -112,7 +107,7 @@
   <div class="side-welcome">
     <span>مرحباً بك في</span>
     <strong>زُبير أونلاين</strong>
-    <p>تسوق منتجاتك المفضلة بسهولة</p>
+    <p>تسوقي بهدوء، واختاري ما يناسبك</p>
   </div>
 
   <section>
@@ -274,88 +269,6 @@
 
     <button type="button" class="secondary-btn" (click)="goToCartPage()">
       عرض السلة كاملة
-    </button>
-  </div>
-</div>
-
-<div class="wishlist-side" dir="rtl" [class.open]="isWishlistOpen">
-  <div class="drawer-header">
-    <div class="drawer-title">
-      <div class="drawer-icon wishlist-color">
-        <i class="bi bi-heart"></i>
-      </div>
-      <div>
-        <h3>المفضلة</h3>
-        <span>{{ wishlistCount }} منتجات محفوظة</span>
-      </div>
-    </div>
-
-    <button type="button" class="drawer-close" (click)="toggleWishlist()">
-      <i class="bi bi-x-lg"></i>
-    </button>
-  </div>
-
-  <div class="drawer-subtitle">
-    المنتجات التي اخترتها بعناية
-  </div>
-
-  <div class="wishlist-body">
-    <div class="drawer-skeleton" *ngIf="favoritesService.favoritesLoadingSignal()" aria-hidden="true">
-      <div class="drawer-skeleton__item" *ngFor="let item of [1,2,3]">
-        <div class="shimmer drawer-skeleton__image"></div>
-        <div class="drawer-skeleton__content">
-          <div class="shimmer drawer-skeleton__line"></div>
-          <div class="shimmer drawer-skeleton__line drawer-skeleton__line--short"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="empty-state" *ngIf="!favoritesService.favoritesLoadingSignal() && wishlistItems.length === 0">
-      <div class="empty-icon wishlist-empty-icon">
-        <i class="bi bi-heart"></i>
-      </div>
-      <h4>المفضلة فارغة</h4>
-      <p>احتفظ بالمنتجات التي تعجبك لتجدها بسهولة لاحقاً.</p>
-      <button type="button" class="primary-btn" (click)="goToProducts()">
-        <i class="bi bi-heart"></i>
-        تصفح المنتجات
-      </button>
-    </div>
-
-    <div class="wishlist-list fade-in" *ngIf="!favoritesService.favoritesLoadingSignal() && wishlistItems.length > 0">
-      <div class="wishlist-item" *ngFor="let product of wishlistItems">
-        <div class="wishlist-image" [routerLink]="['/product', product._id]" (click)="closeAll()">
-          <img [src]="getWishlistImageUrl(product)" [alt]="product.title" loading="lazy">
-        </div>
-
-        <div class="wishlist-info" [routerLink]="['/product', product._id]" (click)="closeAll()">
-          <h4>{{ product.title }}</h4>
-          <div class="wishlist-price">
-            {{ product.price | number }}
-            <small>د.ع</small>
-          </div>
-          <span class="view-product">
-            عرض المنتج
-            <i class="bi bi-arrow-left"></i>
-          </span>
-        </div>
-
-        <button type="button" class="remove-btn wishlist-remove" (click)="removeFromWishlist(product._id)" title="حذف">
-          <i class="bi bi-trash3"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div class="drawer-footer wishlist-footer" *ngIf="!favoritesService.favoritesLoadingSignal() && wishlistItems.length > 0">
-    <div class="summary-row">
-      <span>عدد المنتجات</span>
-      <strong>{{ wishlistCount }}</strong>
-    </div>
-
-    <button type="button" class="secondary-btn" (click)="toggleWishlist()">
-      <i class="bi bi-arrow-right"></i>
-      متابعة التسوق
     </button>
   </div>
 </div>

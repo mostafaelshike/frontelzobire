@@ -1,11 +1,10 @@
 
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { ApiService, CartItem, Product } from '../../../../core/api.service';
+import { ApiService, CartItem } from '../../../../core/api.service';
 import { AuthService } from '../../../../core/auth.service';
 import { NotificationService } from '../../../../core/notification.service';
-import { FavoritesService } from '../../../../core/favorites.service';
 import { LoadingService } from '../../../../core/loading.service';
 
 @Component({
@@ -15,9 +14,10 @@ import { LoadingService } from '../../../../core/loading.service';
   styleUrl: './navbar.css'
 })
 export class Navbar implements OnInit, OnDestroy {
+  @ViewChild('searchInput') private searchInput?: ElementRef<HTMLInputElement>;
+
   isMenuOpen = false;
   isCartOpen = false;
-  isWishlistOpen = false;
   isSearchOpen = false;
 
   searchQuery = '';
@@ -35,7 +35,6 @@ export class Navbar implements OnInit, OnDestroy {
     private readonly api: ApiService,
     private readonly auth: AuthService,
     private readonly notif: NotificationService,
-    public readonly favoritesService: FavoritesService,
     public readonly loadingService: LoadingService,
     private readonly router: Router,
     private readonly changeDetector: ChangeDetectorRef
@@ -72,7 +71,6 @@ export class Navbar implements OnInit, OnDestroy {
 
     if (this.isMenuOpen) {
       this.isCartOpen = false;
-      this.isWishlistOpen = false;
       this.isSearchOpen = false;
     }
   }
@@ -88,26 +86,8 @@ export class Navbar implements OnInit, OnDestroy {
 
     if (this.isCartOpen) {
       this.isMenuOpen = false;
-      this.isWishlistOpen = false;
       this.isSearchOpen = false;
       this.loadCart();
-    }
-  }
-
-  toggleWishlist(): void {
-    if (!this.auth.isLoggedIn()) {
-      this.notif.warning('يرجى تسجيل الدخول لعرض المفضلة');
-      this.router.navigate(['/login']);
-      return;
-    }
-
-    this.isWishlistOpen = !this.isWishlistOpen;
-
-    if (this.isWishlistOpen) {
-      this.isMenuOpen = false;
-      this.isCartOpen = false;
-      this.isSearchOpen = false;
-      this.favoritesService.loadFavorites();
     }
   }
 
@@ -117,7 +97,7 @@ export class Navbar implements OnInit, OnDestroy {
     if (this.isSearchOpen) {
       this.isMenuOpen = false;
       this.isCartOpen = false;
-      this.isWishlistOpen = false;
+      this.searchInput?.nativeElement.focus({ preventScroll: true });
     }
   }
 
@@ -145,7 +125,6 @@ export class Navbar implements OnInit, OnDestroy {
   closeAll(): void {
     this.isMenuOpen = false;
     this.isCartOpen = false;
-    this.isWishlistOpen = false;
     this.isSearchOpen = false;
   }
 
@@ -249,23 +228,4 @@ export class Navbar implements OnInit, OnDestroy {
     return (item.product?.price || 0) * item.quantity;
   }
 
-  get wishlistItems(): Product[] {
-    return this.favoritesService.favoritesSignal();
-  }
-
-  get wishlistCount(): number {
-    return this.favoritesService.favoriteCountSignal();
-  }
-
-  removeFromWishlist(productId: string): void {
-    this.favoritesService.removeFavorite(productId);
-  }
-
-  getWishlistImageUrl(product: Product): string {
-    const img = product.images?.[0];
-
-    return img
-      ? this.api.getImageUrl(img)
-      : 'assets/images/placeholder.png';
-  }
 }

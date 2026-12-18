@@ -1,9 +1,8 @@
-import { ChangeDetectorRef, Component, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
-import { ApiService, Product } from '../../../../core/api.service';
+import { ApiService, Product, discountPercent, originalListPrice } from '../../../../core/api.service';
 import { NotificationService } from '../../../../core/notification.service';
 import { AuthService } from '../../../../core/auth.service';
-import { FavoritesService } from '../../../../core/favorites.service';
 
 @Component({
   selector: 'app-product-detail',
@@ -11,13 +10,14 @@ import { FavoritesService } from '../../../../core/favorites.service';
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.css'
 })
-export class ProductDetail implements OnChanges {
+export class ProductDetail implements OnChanges, OnDestroy {
   @Input() productId: string | null = null;
   @Output() close = new EventEmitter<void>();
   product: Product | null = null;
   isLoading = true;
   errorMessage = '';
   selectedImage = '';
+  imageVisible = true;
   quantity = 1;
   isAddingToCart = false;
 
@@ -26,9 +26,12 @@ export class ProductDetail implements OnChanges {
     private readonly apiService: ApiService,
     private readonly notif: NotificationService,
     private readonly auth: AuthService,
-    public readonly favoritesService: FavoritesService,
     private readonly changeDetector: ChangeDetectorRef
-  ) {}
+  ) {
+    if (typeof document !== 'undefined') {
+      document.body.classList.add('modal-open');
+    }
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['productId'] && this.productId) {
@@ -41,7 +44,16 @@ export class ProductDetail implements OnChanges {
     this.closeModal();
   }
 
+  ngOnDestroy(): void {
+    if (typeof document !== 'undefined') {
+      document.body.classList.remove('modal-open');
+    }
+  }
+
   closeModal(): void {
+    if (typeof document !== 'undefined') {
+      document.body.classList.remove('modal-open');
+    }
     this.close.emit();
   }
 
@@ -66,7 +78,15 @@ export class ProductDetail implements OnChanges {
   }
 
   selectImage(img: string): void {
-    this.selectedImage = img;
+    if (!img || img === this.selectedImage) {
+      return;
+    }
+    this.imageVisible = false;
+    window.setTimeout(() => {
+      this.selectedImage = img;
+      this.imageVisible = true;
+      this.changeDetector.markForCheck();
+    }, 140);
   }
 
   increaseQty(): void {
@@ -113,14 +133,12 @@ export class ProductDetail implements OnChanges {
     });
   }
 
-  isInWishlist(productId?: string): boolean {
-    if (!productId) return false;
-    return this.favoritesService.isInFavorites(productId);
+  listPrice(): number | null {
+    return this.product ? originalListPrice(this.product) : null;
   }
 
-  toggleWishlist(): void {
-    if (!this.product) return;
-    this.favoritesService.toggleFavorite(this.product);
+  discountOf(): number {
+    return this.product ? discountPercent(this.product) : 0;
   }
 
   getImageUrl(path?: string): string {
