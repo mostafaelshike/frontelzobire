@@ -25,13 +25,22 @@
             type="text"
             id="phone"
             formControlName="phone"
-            placeholder="07XXXXXXXXX"
+            placeholder="01XXXXXXXXX"
             inputmode="tel"
             autocomplete="tel"
             dir="rtl"
             class="form-control"
           />
         </div>
+        @if (loginForm.get('phone')?.touched && loginForm.get('phone')?.hasError('required')) {
+          <small class="field-error">رقم الجوال مطلوب</small>
+        }
+        @if (loginForm.get('phone')?.touched && loginForm.get('phone')?.hasError('invalidPhone')) {
+          <small class="field-error">أدخل رقمًا مصرياً صحيحاً يبدأ بـ 01</small>
+        }
+        @if (loginForm.get('phone')?.touched && loginForm.get('phone')?.hasError('whitespace')) {
+          <small class="field-error">يرجى إدخال رقم جوال صحيح</small>
+        }
       </div>
 
       
@@ -64,12 +73,25 @@
             </svg>
           </button>
         </div>
+        @if (loginForm.get('password')?.touched && loginForm.get('password')?.hasError('required')) {
+          <small class="field-error">كلمة المرور مطلوبة</small>
+        }
+        @if (loginForm.get('password')?.touched && loginForm.get('password')?.hasError('minlength')) {
+          <small class="field-error">كلمة المرور يجب أن تكون 6 أحرف على الأقل</small>
+        }
+        @if (loginForm.get('password')?.touched && loginForm.get('password')?.hasError('whitespace')) {
+          <small class="field-error">يرجى إدخال كلمة مرور صحيحة</small>
+        }
       </div>
 
       
       <div class="forgot-password">
         <a routerLink="/forgot-password"><i class="bi bi-question-circle"></i> نسيت كلمة المرور؟</a>
       </div>
+
+      @if (errorMessage) {
+        <div class="form-error-message" role="alert" aria-live="assertive">{{ errorMessage }}</div>
+      }
 
       
       <button type="submit" class="login-btn" [disabled]="isSubmitting">

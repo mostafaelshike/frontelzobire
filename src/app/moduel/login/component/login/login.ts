@@ -14,6 +14,7 @@ export class Login implements OnInit {
   loginForm: FormGroup;
   showPassword = false;
   isSubmitting = false;
+  errorMessage = '';
 
   constructor(
     private readonly fb: FormBuilder,
@@ -38,6 +39,7 @@ export class Login implements OnInit {
   }
 
   onSubmit(): void {
+    this.errorMessage = '';
     if (!this.loginForm.valid) {
       this.loginForm.markAllAsTouched();
       return;
@@ -46,16 +48,24 @@ export class Login implements OnInit {
     this.isSubmitting = true;
     const { phone, password } = this.loginForm.getRawValue();
 
-    this.authService.login(phone.trim(), password.trim()).subscribe({
+    this.authService.login(this.normalizeEgyptianPhone(phone), password).subscribe({
       next: () => {
         this.isSubmitting = false;
         this.router.navigate(['/profile']);
       },
       error: (error) => {
         this.isSubmitting = false;
+        this.errorMessage = error.error?.message || 'رقم الجوال أو كلمة المرور غير صحيحة';
         console.error('Login failed:', error);
         this.changeDetector.markForCheck();
       }
     });
+  }
+
+  private normalizeEgyptianPhone(phone: string): string {
+    const clean = phone.trim().replace(/[\s()-]/g, '');
+    if (clean.startsWith('+20')) return `0${clean.slice(3)}`;
+    if (clean.startsWith('20') && clean.length === 12) return `0${clean.slice(2)}`;
+    return clean;
   }
 }

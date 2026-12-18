@@ -11,8 +11,10 @@ export function noWhitespaceValidator(): ValidatorFn {
 export function phoneValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     if (!control.value) return null;
-    const val = (control.value || '').toString().trim();
-    const valid = /^[0-9+--\s()]{8,20}$/.test(val);
+    const val = (control.value || '').toString().trim().replace(/[\s()-]/g, '');
+    const valid = /^01[0125]\d{8}$/.test(val) ||
+      /^\+201[0125]\d{8}$/.test(val) ||
+      /^201[0125]\d{8}$/.test(val);
     return valid ? null : { invalidPhone: true };
   };
 }

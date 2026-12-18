@@ -57,7 +57,9 @@ export class Register implements OnInit {
     const { fullName, email, phone, password } = this.registerForm.getRawValue();
     const cleanName = fullName.trim();
     const cleanEmail = email.trim().toLowerCase();
-    const cleanPhone = phone.trim();
+    let cleanPhone = phone.trim().replace(/[\s()-]/g, '');
+    if (cleanPhone.startsWith('+20')) cleanPhone = `0${cleanPhone.slice(3)}`;
+    if (cleanPhone.startsWith('20') && cleanPhone.length === 12) cleanPhone = `0${cleanPhone.slice(2)}`;
     const cleanPassword = password.trim();
 
     this.isSubmitting = true;

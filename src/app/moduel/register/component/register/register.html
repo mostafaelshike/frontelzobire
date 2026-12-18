@@ -81,7 +81,7 @@
             type="text"
             id="phone"
             formControlName="phone"
-            placeholder="07XXXXXXXXX"
+            placeholder="01XXXXXXXXX"
             inputmode="tel"
             autocomplete="tel"
             dir="rtl"
@@ -92,7 +92,7 @@
           <small class="field-error">رقم الجوال مطلوب</small>
         }
         @if (registerForm.get('phone')?.touched && registerForm.get('phone')?.hasError('invalidPhone')) {
-          <small class="field-error">صيغة رقم الجوال غير صحيحة</small>
+          <small class="field-error">أدخل رقمًا مصرياً صحيحاً يبدأ بـ 01</small>
         }
         @if (registerForm.get('phone')?.touched && registerForm.get('phone')?.hasError('whitespace')) {
           <small class="field-error">يرجى إدخال رقم جوال صحيح</small>
@@ -172,6 +172,9 @@
         </div>
         @if (registerForm.get('confirmPassword')?.touched && registerForm.get('confirmPassword')?.hasError('required')) {
           <small class="field-error">تأكيد كلمة المرور مطلوب</small>
+        }
+        @if (registerForm.get('confirmPassword')?.touched && registerForm.get('confirmPassword')?.hasError('whitespace')) {
+          <small class="field-error">يرجى إدخال تأكيد كلمة المرور</small>
         }
         @if (registerForm.get('confirmPassword')?.touched && registerForm.errors?.['passwordMismatch']) {
           <small class="field-error">كلمتا المرور غير متطابقتين</small>
