@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="صورة حساب افتراضية">
+  <rect width="120" height="120" rx="60" fill="#EEE7DA"/>
+  <circle cx="60" cy="43" r="23" fill="#C99129"/>
+  <path d="M22 108c2-27 16-42 38-42s36 15 38 42" fill="#C99129"/>
+  <circle cx="60" cy="43" r="18" fill="#F2D5A3"/>
+  <path d="M42 39c3-15 12-22 23-22 10 0 18 6 21 17-9-5-16-7-25-7-7 0-13 4-19 12Z" fill="#3A2A1D"/>
+  <path d="M27 108c3-20 15-32 33-32s30 12 33 32" fill="#21170B"/>
+</svg>

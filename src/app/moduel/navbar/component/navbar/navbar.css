@@ -80,6 +80,13 @@
 
 .nav-icon-btn:hover, .header__menu-btn:hover { border-color: #e5b044; }
 
+.nav-user-avatar {
+ width: 34px;
+ height: 34px;
+ border-radius: 50%;
+ object-fit: cover;
+}
+
 .icon-badge {
   position: absolute;
   top: -4px;

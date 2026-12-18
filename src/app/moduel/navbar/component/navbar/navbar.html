@@ -40,7 +40,7 @@
       </button>
 
       <button type="button" class="nav-icon-btn" (click)="goToUser()" [title]="isLoggedIn ? 'ملفي الشخصي' : 'تسجيل الدخول'">
-        <i class="bi bi-person-circle"></i>
+        <img class="nav-user-avatar" src="assets/images/default-avatar.svg" [alt]="isLoggedIn ? 'صورة حسابي' : 'تسجيل الدخول'">
         <span class="user-dot" *ngIf="isLoggedIn"></span>
       </button>
     </div>

@@ -39,12 +39,11 @@
       
       <div class="avatar-ring">
         <div class="avatar-circle">
-          <span>{{ getInitials(user.name) }}</span>
+          <img src="assets/images/default-avatar.svg" [alt]="'صورة حساب ' + user.name" />
+          <span class="avatar-name">{{ user.name }}</span>
         </div>
       </div>
 
-      
-      <h1 class="profile-name">{{ user.name }}</h1>
       <p class="profile-role">
         <i class="bi bi-star-fill"></i>
         عضو في متجر الزبير
