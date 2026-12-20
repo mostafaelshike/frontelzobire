@@ -141,12 +141,12 @@
   padding: 14px;
   background: var(--primary-gradient);
   border: none;
-  border-radius: var(--radius-md);
-  color: #ffffff;
+  border-radius: var(--radius-full);
+  color: #140f0b;
   font-size: 15.5px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(229, 176, 68, 0.35);
+  box-shadow: 0 6px 18px rgba(229, 176, 68, 0.34);
   transition: all var(--transition-fast);
 }
 

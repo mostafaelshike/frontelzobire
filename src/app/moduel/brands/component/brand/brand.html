@@ -1,98 +1,91 @@
-<section class="brands-page" dir="rtl">  
-    
-  <header class="brands-header">  
-    <span class="header-badge">  
-      <i class="bi bi-patch-check-fill text-gold"></i> ماركات عالمية أصلية 100%  
-    </span>  
-    <h1 class="brands-title">العلامات التجارية المعتمدة</h1>  
-    <p class="brands-subtitle">  
-      تصفح مجموعات الماركات العالمية الرائدة للعناية بالبشرة والشعر والجمال  
-    </p>
+<section class="brands-page" dir="rtl">
+  <header class="luxury-page-hero">
+    <span class="luxury-eyebrow">
+      <i class="bi bi-patch-check-fill"></i>
+      ماركات عالمية أصلية 100%
+    </span>
+    <h1>العلامات التجارية المعتمدة</h1>
+    <p>تصفحي مجموعات أشهر العلامات التجارية العالمية للعناية بالبشرة والشعر والجمال.</p>
 
     <div class="brands-stats-bar fade-in" *ngIf="!isLoading && !errorMessage && totalItems > 0">
       <div class="stat-item">
-        <i class="bi bi-shield-check text-gold"></i>
-        <span>ضمان الجودة الأصلية</span>
+        <i class="bi bi-award-fill"></i>
+        <span class="num-tabular">{{ totalItems }} علامة تجارية</span>
       </div>
-      <div class="stat-divider"></div>
+      <span class="stat-divider" aria-hidden="true"></span>
       <div class="stat-item">
-        <i class="bi bi-truck text-gold"></i>
-        <span>شحن سريع لجميع الماركات</span>
+        <i class="bi bi-shield-check"></i>
+        <span>ضمان الجودة والأصالة</span>
       </div>
-      <div class="stat-divider"></div>
+      <span class="stat-divider" aria-hidden="true"></span>
       <div class="stat-item">
-        <i class="bi bi-star-fill text-gold"></i>
-        <span>أفضل العلامات الموثوقة</span>
+        <i class="bi bi-truck"></i>
+        <span>شحن سريع لجميع المحافظات</span>
       </div>
     </div>
-  </header>  
+  </header>
 
-  <div class="brands-grid" *ngIf="isLoading">  
-    <div class="brand-shimmer-card" *ngFor="let i of [1,2,3,4,5,6]">  
-      <div class="shimmer-logo"></div>  
-      <div class="shimmer-line title"></div>  
-      <div class="shimmer-line sub"></div>  
-      <div class="shimmer-button"></div>  
-    </div>  
-  </div>  
+  <div class="luxury-container brands-shell">
+    <div class="brands-grid" *ngIf="isLoading">
+      <div class="shimmer-card" *ngFor="let i of [1,2,3,4,5,6]">
+        <div class="shimmer brand-skel-img"></div>
+        <div class="shimmer shimmer-line"></div>
+        <div class="shimmer shimmer-line-sm"></div>
+      </div>
+    </div>
 
-  <div class="error-container" *ngIf="!isLoading && errorMessage">  
-    <div class="error-icon">  
-      <i class="bi bi-exclamation-triangle-fill text-danger"></i>  
-    </div>  
-    <h3>تعذر تحميل الماركات</h3>  
-    <p>{{ errorMessage }}</p>  
-    <button class="btn-retry" (click)="loadBrands()">  
-      <i class="bi bi-arrow-clockwise"></i> إعادة المحاولة  
-    </button>  
-  </div>  
+    <div class="error-msg" *ngIf="!isLoading && errorMessage">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>{{ errorMessage }}</span>
+      <button type="button" class="btn-secondary" (click)="loadBrands()">إعادة المحاولة</button>
+    </div>
 
-  <div class="brands-grid fade-in" *ngIf="!isLoading && !errorMessage && totalItems > 0">
-    <a  
-      class="brand-card"  
-      *ngFor="let brand of brands"
-      [routerLink]="['/product']"  
-      [queryParams]="{ brand: brand._id }"  
-    >  
-        
-      <div class="brand-logo-wrapper">  
-        <img  
-          [src]="getImageUrl(brand.image)"  
-          [alt]="brand.name"  
-          loading="lazy"  
-        />  
-        <div class="brand-logo-overlay"></div>  
-      </div>  
+    <div class="brands-grid fade-in" *ngIf="!isLoading && !errorMessage && totalItems > 0">
+      <a
+        class="brand-card"
+        *ngFor="let brand of brands"
+        [routerLink]="['/product']"
+        [queryParams]="{ brand: brand._id }"
+      >
+        <div class="brand-logo-wrapper">
+          <img
+            [src]="getImageUrl(brand.image)"
+            [alt]="brand.name"
+            loading="lazy"
+            (error)="onBrandImgError($event)"
+          />
+          <span class="brand-verified"><i class="bi bi-patch-check-fill"></i> معتمد</span>
+        </div>
 
-      <div class="brand-content">  
-        <h3 class="brand-name">{{ brand.name }}</h3>  
-        <span class="brand-count" *ngIf="brand.productsCount">  
-          <i class="bi bi-box-seam"></i>  منتج متاح  
-        </span>  
-        <span class="brand-link-btn">  
-          استكشف المنتجات  
-          <i class="bi bi-arrow-left arrow"></i>  
-        </span>  
-      </div>  
-    </a>  
-  </div>  
+        <div class="brand-content">
+          <h3 class="brand-name">{{ brand.name }}</h3>
+          <span class="brand-count num-tabular" *ngIf="brand.productsCount">
+            <i class="bi bi-box-seam"></i>
+            {{ brand.productsCount }} منتج متاح
+          </span>
+          <span class="brand-link-btn">
+            <span>استكشفي المنتجات</span>
+            <i class="bi bi-arrow-left arrow"></i>
+          </span>
+        </div>
+      </a>
+    </div>
 
-  <app-pagination
-    class="fade-in"
-    *ngIf="totalItems > 0 && !errorMessage"
-    [totalItems]="totalItems"
-    [currentPage]="currentPage"
-    [pageSize]="pageSize"
-    [showWhenSinglePage]="true"
-    (pageChange)="onPageChange($event)"
-    (pageSizeChange)="onPageSizeChange($event)"
-  ></app-pagination>
+    <app-pagination
+      class="fade-in"
+      *ngIf="totalItems > 0 && !errorMessage"
+      [totalItems]="totalItems"
+      [currentPage]="currentPage"
+      [pageSize]="pageSize"
+      [showWhenSinglePage]="true"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    ></app-pagination>
 
-  <div class="empty-state" *ngIf="!isLoading && !errorMessage && totalItems === 0">
-    <div class="empty-icon">  
-      <i class="bi bi-tags"></i>  
-    </div>  
-    <h3>لا توجد ماركات حالياً</h3>  
-    <p>لم تتم إضافة أي علامات تجارية بعد في المتجر.</p>  
-  </div>  
+    <div class="empty-msg" *ngIf="!isLoading && !errorMessage && totalItems === 0">
+      <i class="bi bi-tags empty-ico"></i>
+      <h3>لا توجد ماركات حالياً</h3>
+      <p>لم تتم إضافة أي علامات تجارية بعد في المتجر.</p>
+    </div>
+  </div>
 </section>

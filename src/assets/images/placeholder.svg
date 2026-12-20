@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF6EE"/>
+      <stop offset="100%" stop-color="#F1E7D5"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="120" y1="140" x2="280" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2C96B"/>
+      <stop offset="50%" stop-color="#E5B044"/>
+      <stop offset="100%" stop-color="#BA8522"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#bg)"/>
+  <rect x="24" y="24" width="352" height="452" rx="18" stroke="#E6D7BA" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="200" cy="220" r="64" fill="#FFFDF9" stroke="#E6D7BA" stroke-width="1.5"/>
+  <path d="M200 174C211 190 218 205 218 220C218 235 210 248 200 258C190 248 182 235 182 220C182 205 189 190 200 174Z" stroke="url(#gold)" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M174 220C186 213 214 213 226 220" stroke="url(#gold)" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="200" cy="220" r="5" fill="url(#gold)"/>
+  <text x="200" y="324" text-anchor="middle" font-family="Cairo, sans-serif" font-size="16" font-weight="700" fill="#8A6420">Zubair Online</text>
+  <text x="200" y="348" text-anchor="middle" font-family="Cairo, sans-serif" font-size="12" fill="#9E9282">منتج أصلي مضمون</text>
+</svg>

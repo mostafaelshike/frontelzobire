@@ -1,81 +1,166 @@
 <section class="consultation-page" dir="rtl">
-
-  
-  <div class="consult-hero">
-    <h1 class="consult-title">استشارة طبية جلدية<br>بخطوات بسيطة</h1>
-    <p class="consult-desc">
-      احصلي على استشارة مجانية من أفضل أطباء الجلدية خلال دقائق، وابدئي رحلة العناية ببشرتك بثقة.
-    </p>
+  <header class="luxury-page-hero">
+    <span class="luxury-eyebrow"><i class="bi bi-chat-heart-fill"></i> خدمة العناية المتخصصة</span>
+    <h1>استشارة طبية وجمالية<br>بخطوات واضحة</h1>
+    <p>احصلي على توجيه مخصص لنوع بشرتك وشعرك من فريق زُبير أونلاين لاختيار الروتين والمنتجات الأنسب لك.</p>
     <div class="consult-buttons">
-      <a href="#how-it-works" class="btn-outline">كيف تعمل؟</a>
-      <a href="#start" class="btn-primary">ابدئي الاستشارة</a>
+      <a href="#consultation-start" class="btn-primary">
+        <span>ابدئي الاستشارة الآن</span>
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <a href="#how-it-works" class="btn-outline">كيف تعمل الخدمة؟</a>
     </div>
+  </header>
+
+  <div class="luxury-container consult-shell">
+    <section class="consult-cards">
+      <div class="section-head">
+        <span class="luxury-eyebrow"><i class="bi bi-stars"></i> مسارات الاستشارة</span>
+        <h2>كيف نستطيع مساعدتك؟</h2>
+      </div>
+
+      <div class="cards-wrapper">
+        <article class="consult-card light-card">
+          <div class="card-icon"><i class="bi bi-heart-pulse"></i></div>
+          <h3>استشارة العناية بالبشرة</h3>
+          <p>تحليل متكامل لاحتياجات بشرتك ووضع روتين يومي متوازن بمستحضرات أصلية ومختبرة.</p>
+          <ul class="card-features">
+            <li>تحديد نوع البشرة بدقة</li>
+            <li>معالجة التصبغات والجفاف والحبوب</li>
+            <li>ترشيح سيرومات ومنظفات مناسبة</li>
+            <li>خطة صباحية ومسائية واضحة</li>
+          </ul>
+          <button type="button" class="btn-outline card-btn" (click)="selectPackage('العناية بالبشرة')">
+            اختاري هذا المسار
+          </button>
+        </article>
+
+        <article class="consult-card dark-card">
+          <span class="card-badge">مجاناً للعملاء</span>
+          <div class="card-icon"><i class="bi bi-stars"></i></div>
+          <h3>الاستشارة السريعة المجانية</h3>
+          <p>تقييم سريع لاحتياجات البشرة والشعر لمساعدتك على الشراء بثقة دون حيرة.</p>
+          <ul class="card-features">
+            <li>تقييم فوري للاحتياجات الأساسية</li>
+            <li>ترشيح منتجات موثوقة من المتجر</li>
+            <li>توضيح طريقة الاستخدام الصحيحة</li>
+            <li>متابعة مستمرة بعد الطلب</li>
+          </ul>
+          <button type="button" class="btn-primary card-btn" (click)="selectPackage('استشارة سريعة')">
+            ابدئي مجاناً الآن
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <section class="how-it-works" id="how-it-works">
+      <div class="section-head">
+        <span class="luxury-eyebrow"><i class="bi bi-list-check"></i> خطوات بسيطة</span>
+        <h2>كيف تعمل الاستشارة؟</h2>
+      </div>
+
+      <div class="steps">
+        <div class="step-card">
+          <span class="step-number num-tabular">01</span>
+          <h4>حددي احتياجك</h4>
+          <p>اختاري مجال العناية المطلوب ونوع البشرة أو الشعر</p>
+        </div>
+        <div class="step-card">
+          <span class="step-number num-tabular">02</span>
+          <h4>أرسلي بياناتك</h4>
+          <p>سجلي اسمك ورقم التواصل مع ملاحظاتك</p>
+        </div>
+        <div class="step-card">
+          <span class="step-number num-tabular">03</span>
+          <h4>توصية مختصة</h4>
+          <p>يتواصل معك المختص بترشيحات تناسب حالتك</p>
+        </div>
+        <div class="step-card">
+          <span class="step-number num-tabular">04</span>
+          <h4>ابدئي روتينك</h4>
+          <p>اطلبي المنتجات الأصلية مباشرة بتوصيل سريع</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="consult-form-section" id="consultation-start">
+      <div class="consult-form-card">
+        <div class="consult-form-intro">
+          <span class="luxury-eyebrow"><i class="bi bi-pencil-square"></i> طلب استشارة</span>
+          <h2>احجزي استشارتك المجانية</h2>
+          <p>املئي التفاصيل التالية وسيتواصل معك فريق الاستشارات في زُبير أونلاين خلال ساعات العمل.</p>
+
+          <div class="related-cats" *ngIf="categories.length">
+            <strong>تصفحي أقسام العناية مباشرة:</strong>
+            <div class="cat-chips">
+              <a
+                *ngFor="let cat of categories"
+                [routerLink]="['/category']"
+                [queryParams]="{ category: cat._id }"
+              >
+                {{ cat.name }}
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="consult-form-box" *ngIf="!submitted; else consultSuccess">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="c-name">الاسم الكامل *</label>
+              <input id="c-name" class="form-control" [(ngModel)]="customerName" placeholder="الاسم الكامل" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-phone">رقم الهاتف / واتساب *</label>
+              <input id="c-phone" type="tel" class="form-control" [(ngModel)]="customerPhone" placeholder="07xxxxxxxxx" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="c-concern">مجال الاستشارة</label>
+              <select id="c-concern" class="form-select" [(ngModel)]="selectedConcern">
+                <option value="العناية بالبشرة">العناية بالبشرة</option>
+                <option value="العناية بالشعر">العناية بالشعر</option>
+                <option value="استشارة سريعة">استشارة سريعة لاختيار منتج</option>
+                <option value="العناية بالجسم والعطور">العناية بالجسم والعطور</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-skin">نوع البشرة / الشعر</label>
+              <select id="c-skin" class="form-select" [(ngModel)]="skinType">
+                <option value="مختلطة">مختلطة</option>
+                <option value="دهنية">دهنية</option>
+                <option value="جافة">جافة</option>
+                <option value="حساسة">حساسة</option>
+                <option value="عادية">عادية</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="c-notes">وصف الحالة أو الروتين الحالي (اختياري)</label>
+            <textarea id="c-notes" class="form-textarea" rows="3" [(ngModel)]="notes" placeholder="أخبرينا باحتياجك أو المنتجات التي تبحثين عنها..."></textarea>
+          </div>
+
+          <button type="button" class="btn-primary submit-consult" (click)="submitConsultation()">
+            <i class="bi bi-send-check"></i>
+            <span>إرسال طلب الاستشارة</span>
+          </button>
+        </div>
+
+        <ng-template #consultSuccess>
+          <div class="consult-success fade-in">
+            <div class="success-ico"><i class="bi bi-check-circle-fill"></i></div>
+            <h3>تم استلام طلب الاستشارة بنجاح</h3>
+            <p>شكراً {{ customerName }}! سيتواصل معك فريق الاستشارات عبر الرقم {{ customerPhone }} لمساعدتك في اختيار الأنسب.</p>
+            <div class="success-actions">
+              <a routerLink="/product" class="btn-primary">تصفحي المنتجات</a>
+              <button type="button" class="btn-outline" (click)="resetForm()">طلب استشارة أخرى</button>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+    </section>
   </div>
-
-  
-  <div class="consult-cards">
-    <h2 class="section-title">كيف نستطيع مساعدتك؟</h2>
-
-    <div class="cards-wrapper">
-
-      
-      <div class="consult-card light-card">
-        <div class="card-icon">💬</div>
-        <h3>استشارة طبية جلدية</h3>
-        <p>استشارة كاملة مع طبيب جلدية متخصص لتحليل بشرتك ووضع خطة علاج مخصصة لك.</p>
-        <ul class="card-features">
-          <li>تحليل نوع البشرة</li>
-          <li>تشخيص المشاكل</li>
-          <li>توصيات منتجات</li>
-          <li>خطة روتين يومي</li>
-        </ul>
-        <a href="#" class="card-btn">ابدئي الآن</a>
-      </div>
-
-      
-      <div class="consult-card dark-card">
-        <div class="card-badge">مجاني</div>
-        <div class="card-icon">✦</div>
-        <h3>الاستشارة المجانية</h3>
-        <p>احصلي على استشارة أولية مجانية تمامًا لمعرفة احتياجات بشرتك بسرعة.</p>
-        <ul class="card-features">
-          <li>تقييم سريع للبشرة</li>
-          <li>نصائح فورية</li>
-          <li>توصية منتجات أساسية</li>
-          <li>بدون أي التزام</li>
-        </ul>
-        <a href="#" class="card-btn">ابدئي مجانًا</a>
-      </div>
-
-    </div>
-  </div>
-
-  
-  <div class="how-it-works" id="how-it-works">
-    <h2 class="section-title">كيف تعمل الاستشارة؟</h2>
-
-    <div class="steps">
-      <div class="step">
-        <div class="step-number">1</div>
-        <h4>سجّلي بياناتك</h4>
-        <p>أدخلي معلوماتك الأساسية عن بشرتك</p>
-      </div>
-      <div class="step">
-        <div class="step-number">2</div>
-        <h4>أجيبي على الأسئلة</h4>
-        <p>أجيبي على مجموعة أسئلة بسيطة عن روتينك</p>
-      </div>
-      <div class="step">
-        <div class="step-number">3</div>
-        <h4>احصلي على التوصية</h4>
-        <p>يصلّك تقييم وروتيني مخصص خلال دقائق</p>
-      </div>
-      <div class="step">
-        <div class="step-number">4</div>
-        <h4>ابدئي العناية</h4>
-        <p>اشتري المنتجات الموصى بها وابدئي رحلتك</p>
-      </div>
-    </div>
-  </div>
-
 </section>

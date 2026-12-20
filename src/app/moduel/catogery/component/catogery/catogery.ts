@@ -1,8 +1,8 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { Observable, Subject, Subscription, catchError, map, switchMap, throwError, timer } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { ApiService, Category, Product, discountPercent, isLimitedStock, originalListPrice } from '../../../../core/api.service';
+import { ApiService, Category, Product } from '../../../../core/api.service';
 import { NotificationService } from '../../../../core/notification.service';
 import { AuthService } from '../../../../core/auth.service';
 
@@ -15,20 +15,27 @@ import { AuthService } from '../../../../core/auth.service';
 export class Catogery implements OnInit, OnDestroy {
   categories: Category[] = [];
   products: Product[] = [];
-  filteredProducts: Product[] = [];
   selectedCategory: Category | null = null;
+  selectedCategoryId = '';
+
   isLoading = true;
   isProductsLoading = false;
   isFiltersOpen = false;
   errorMessage = '';
+
+  quickViewProductId: string | null = null;
+  addingProductId: string | null = null;
+
   searchQuery = '';
   sortOrder = 'الأحدث';
   currentPage = 1;
   pageSize = 12;
   totalItems = 0;
   shimmerArr = [1, 2, 3, 4, 5, 6];
+
   private readonly searchSubject = new Subject<string>();
   private searchSubscription?: Subscription;
+  private routeSubscription?: Subscription;
   private categoriesRequest?: Subscription;
   private productsRequest?: Subscription;
 
@@ -36,24 +43,37 @@ export class Catogery implements OnInit, OnDestroy {
     private readonly apiService: ApiService,
     private readonly notif: NotificationService,
     private readonly auth: AuthService,
+    private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly changeDetector: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     this.searchSubscription = this.searchSubject.pipe(
-      debounceTime(400),
+      debounceTime(350),
       distinctUntilChanged()
     ).subscribe((query) => {
       this.searchQuery = query;
       this.currentPage = 1;
       this.loadProductsPage();
     });
+
+    this.routeSubscription = this.route.queryParams.subscribe((params) => {
+      const catId = params['category'] || '';
+      if (catId !== this.selectedCategoryId || !this.categories.length) {
+        this.selectedCategoryId = catId;
+        this.syncSelectedCategoryObj();
+        this.currentPage = 1;
+        this.loadProductsPage();
+      }
+    });
+
     this.loadInitialData();
   }
 
   ngOnDestroy(): void {
     this.searchSubscription?.unsubscribe();
+    this.routeSubscription?.unsubscribe();
     this.categoriesRequest?.unsubscribe();
     this.productsRequest?.unsubscribe();
   }
@@ -66,9 +86,9 @@ export class Catogery implements OnInit, OnDestroy {
     this.categoriesRequest = this.apiService.getAllCategories().subscribe({
       next: (cats) => {
         this.categories = cats || [];
-        this.selectedCategory = null;
+        this.syncSelectedCategoryObj();
         this.isLoading = false;
-        this.loadProductsPage();
+        this.changeDetector.markForCheck();
       },
       error: (err) => {
         console.error('Categories load error:', err);
@@ -79,7 +99,13 @@ export class Catogery implements OnInit, OnDestroy {
     });
   }
 
-  private loadProductsPage(): void {
+  private syncSelectedCategoryObj(): void {
+    this.selectedCategory = this.selectedCategoryId
+      ? this.categories.find(c => c._id === this.selectedCategoryId) || null
+      : null;
+  }
+
+  loadProductsPage(): void {
     this.productsRequest?.unsubscribe();
     this.isProductsLoading = true;
     this.errorMessage = '';
@@ -90,20 +116,17 @@ export class Catogery implements OnInit, OnDestroy {
       : this.sortOrder === 'الأعلى سعرًا'
         ? 'price_desc'
         : 'newest';
-    const startedAt = Date.now();
-    const request = this.apiService.getProductsPage({
+
+    this.productsRequest = this.apiService.getProductsPage({
       search: this.searchQuery.trim() || undefined,
-      category: this.selectedCategory?._id,
+      category: this.selectedCategoryId || undefined,
       sort,
       page: this.currentPage,
       limit: this.pageSize
-    });
-
-    this.productsRequest = this.withMinimumLoadingTime(request, startedAt).subscribe({
+    }).subscribe({
       next: (response) => {
-        this.products = response.products;
-        this.filteredProducts = response.products;
-        this.totalItems = response.total;
+        this.products = response.products || [];
+        this.totalItems = response.total ?? this.products.length;
         this.isProductsLoading = false;
         this.changeDetector.markForCheck();
       },
@@ -117,30 +140,36 @@ export class Catogery implements OnInit, OnDestroy {
     });
   }
 
-  private withMinimumLoadingTime<T>(request: Observable<T>, startedAt: number): Observable<T> {
-    const remaining = Math.max(1000 - (Date.now() - startedAt), 0);
-    return request.pipe(
-      switchMap((response) => timer(remaining).pipe(map(() => response))),
-      catchError((error) =>
-        timer(remaining).pipe(switchMap(() => throwError(() => error)))
-      )
-    );
-  }
-
-  private triggerFilteredRequest(): void {
+  selectCategory(cat: Category): void {
+    if (this.selectedCategoryId === cat._id) {
+      this.closeFilters();
+      return;
+    }
+    this.selectedCategoryId = cat._id;
+    this.selectedCategory = cat;
     this.currentPage = 1;
+    this.closeFilters();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { category: cat._id },
+      replaceUrl: true
+    });
     this.loadProductsPage();
   }
 
-  selectCategory(cat: Category): void {
-    if (this.selectedCategory?._id === cat._id) return;
-    this.selectedCategory = cat;
-    this.triggerFilteredRequest();
-  }
-
   selectAllCategories(): void {
+    this.selectedCategoryId = '';
     this.selectedCategory = null;
-    this.triggerFilteredRequest();
+    this.currentPage = 1;
+    this.closeFilters();
+    if (this.route.snapshot.queryParams['category']) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { category: null },
+        replaceUrl: true
+      });
+    }
+    this.loadProductsPage();
   }
 
   toggleFilters(): void {
@@ -152,10 +181,8 @@ export class Catogery implements OnInit, OnDestroy {
   }
 
   clearFilters(): void {
-    this.selectedCategory = null;
-    this.currentPage = 1;
-    this.closeFilters();
-    this.loadProductsPage();
+    this.searchQuery = '';
+    this.selectAllCategories();
   }
 
   onSearch(query: string): void {
@@ -165,16 +192,16 @@ export class Catogery implements OnInit, OnDestroy {
 
   onSort(order: string): void {
     this.sortOrder = order;
-    this.triggerFilteredRequest();
-  }
-
-  get paginatedProducts(): Product[] {
-    return this.filteredProducts;
+    this.currentPage = 1;
+    this.loadProductsPage();
   }
 
   onPageChange(page: number): void {
     this.currentPage = page;
     this.loadProductsPage();
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   onPageSizeChange(pageSize: number): void {
@@ -183,47 +210,48 @@ export class Catogery implements OnInit, OnDestroy {
     this.loadProductsPage();
   }
 
-  listPrice(product: Product): number | null {
-    return originalListPrice(product);
+  openQuickView(product: Product): void {
+    this.quickViewProductId = product._id;
+    this.changeDetector.markForCheck();
   }
 
-  discountOf(product: Product): number {
-    return discountPercent(product);
+  closeQuickView(): void {
+    this.quickViewProductId = null;
+    this.changeDetector.markForCheck();
   }
 
-  isLimited(product: Product): boolean {
-    return isLimitedStock(product);
-  }
-
-  stockLabel(product: Product): string {
-    const status = product.stockStatus || 'متوفر';
-    return status.includes('جاهز للشحن') ? 'متوفر' : status;
-  }
-
-  addToCart(product: Product, event: Event): void {
-    event.stopPropagation();
+  addToCart(product: Product): void {
     if (!this.auth.isLoggedIn()) {
       this.notif.warning('يرجى تسجيل الدخول أولاً لإضافة منتجات للسلة');
       this.router.navigate(['/login']);
       return;
     }
 
+    this.addingProductId = product._id;
+    this.changeDetector.markForCheck();
+
     this.apiService.addToCart(product._id, 1).subscribe({
       next: () => {
-        this.notif.success('✅ تمت إضافة المنتج للسلة بنجاح');
+        this.addingProductId = null;
+        this.notif.success(`تمت إضافة "${product.title}" للسلة`);
+        this.changeDetector.markForCheck();
       },
       error: (err) => {
+        this.addingProductId = null;
         this.notif.error(err.error?.message || 'تعذر إضافة المنتج للسلة');
+        this.changeDetector.markForCheck();
       }
     });
   }
 
-  goToProduct(productId: string): void {
-    this.router.navigate(['/product', productId]);
+  getImageUrl(path?: string): string {
+    return this.apiService.getImageUrl(path || '');
   }
 
-  getImageUrl(path?: string): string {
-    if (!path) return 'assets/images/placeholder.png';
-    return this.apiService.getImageUrl(path);
+  onCatImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img && !img.src.endsWith('placeholder.svg')) {
+      img.src = 'assets/images/placeholder.svg';
+    }
   }
 }

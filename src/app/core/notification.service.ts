@@ -14,7 +14,7 @@ export class NotificationService {
   toasts$ = this._toasts.asObservable();
   private counter = 0;
 
-  private show(message: string, type: ToastNotification['type'], duration = 2000) {
+  private show(message: string, type: ToastNotification['type'], duration = 3200) {
     const id = ++this.counter;
     const toast: ToastNotification = { id, message, type, duration };
     this._toasts.next([...this._toasts.value, toast]);

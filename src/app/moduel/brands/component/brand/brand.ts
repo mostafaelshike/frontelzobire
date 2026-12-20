@@ -30,6 +30,7 @@ export class BrandComponent implements OnInit, OnDestroy {
     this.brandsRequest?.unsubscribe();
     this.isLoading = true;
     this.errorMessage = '';
+    this.changeDetector.markForCheck();
 
     this.brandsRequest = this.apiService.getBrandsPage(this.currentPage, this.pageSize).subscribe({
       next: (response) => {
@@ -63,9 +64,13 @@ export class BrandComponent implements OnInit, OnDestroy {
   }
 
   getImageUrl(path?: string): string {
-    if (!path) {
-      return 'assets/images/placeholder.png';
+    return this.apiService.getImageUrl(path || '');
+  }
+
+  onBrandImgError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img && !img.src.endsWith('placeholder.svg')) {
+      img.src = 'assets/images/placeholder.svg';
     }
-    return this.apiService.getImageUrl(path);
   }
 }

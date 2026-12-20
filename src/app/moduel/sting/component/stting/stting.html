@@ -1,24 +1,93 @@
 <section class="support-page" dir="rtl">
+  <header class="luxury-page-hero">
+    <span class="luxury-eyebrow"><i class="bi bi-headset"></i> مركز خدمة العملاء</span>
+    <h1>الدعم الفني وخدمة العملاء</h1>
+    <p>فريق الدعم في زُبير أونلاين جاهز لمساعدتك والرد على استفساراتك ومتابعة طلباتك بكل عناية.</p>
+  </header>
 
-  
-  <div class="support-hero">
-    <h1 class="support-title">الدعم</h1>
-    <p class="support-subtitle">نحن هنا لمساعدتك</p>
-  </div>
+  <div class="luxury-container support-shell">
+    <div class="contact-cards">
+      <a href="tel:0784529784" class="contact-card">
+        <span class="c-icon"><i class="bi bi-telephone-fill"></i></span>
+        <h3>الاتصال المباشر</h3>
+        <strong class="num-tabular" dir="ltr">078 4529 784</strong>
+        <span>السبت - الخميس: 9 ص – 9 م</span>
+      </a>
 
-  
-  <div class="support-content">
-    <p class="support-text">
-      فريق الدعم في <strong>Zubair Online</strong> جاهز لمساعدتك. إذا واجهت مشكلة في طلبك أو منتجك، أرسلي شكوى وسنرد عليك في أقرب وقت.
-    </p>
-    
-    <p class="support-text">
-      يمكنك التواصل معنا عبر الواتساب أو الاتصال المباشر خلال ساعات العمل، أو فتح شكوى جديدة من النموذج أدناه.
-    </p>
+      <a href="mailto:zozostore@yahoo.com" class="contact-card">
+        <span class="c-icon"><i class="bi bi-envelope-fill"></i></span>
+        <h3>البريد الإلكتروني</h3>
+        <strong>zozostore@yahoo.com</strong>
+        <span>نرد خلال ساعات العمل</span>
+      </a>
 
-    <div class="support-actions">
-      <a href="#" class="btn-primary">فتح شكوى جديدة</a>
+      <div class="contact-card">
+        <span class="c-icon"><i class="bi bi-geo-alt-fill"></i></span>
+        <h3>المقر الرئيسي</h3>
+        <strong>العراق - البصرة</strong>
+        <span>توصيل لجميع المحافظات</span>
+      </div>
+    </div>
+
+    <div class="support-card">
+      <div class="support-card__info">
+        <span class="luxury-eyebrow"><i class="bi bi-chat-square-text"></i> تذكرة دعم جديدة</span>
+        <h2>أرسلي استفسارك أو شكواك</h2>
+        <p>إذا واجهت أي ملاحظة بخصوص طلبك أو منتجك أو حسابك، شاركينا التفاصيل وسيتواصل معك فريق الدعم لحلها فوراً.</p>
+
+        <div class="support-links">
+          <a routerLink="/faq"><i class="bi bi-question-circle"></i> تصفح الأسئلة المتكررة</a>
+          <a routerLink="/change"><i class="bi bi-arrow-repeat"></i> مراجعة سياسة الاستبدال</a>
+        </div>
+      </div>
+
+      <div class="support-form" *ngIf="!submitted; else supportSuccess">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="s-name">الاسم الكامل *</label>
+            <input id="s-name" class="form-control" [(ngModel)]="name" placeholder="الاسم الكامل" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="s-phone">رقم الهاتف *</label>
+            <input id="s-phone" type="tel" class="form-control" [(ngModel)]="phone" placeholder="07xxxxxxxxx" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="s-topic">موضوع التواصل</label>
+            <select id="s-topic" class="form-select" [(ngModel)]="topic">
+              <option value="استفسار عن طلب">استفسار عن طلب</option>
+              <option value="طلب استبدال أو إرجاع">طلب استبدال أو إرجاع</option>
+              <option value="استعادة كلمة المرور / الحساب">مساعدة في الحساب وكلمة المرور</option>
+              <option value="مقترح أو شكوى">مقترح أو شكوى</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="s-order">رقم الطلب (اختياري)</label>
+            <input id="s-order" class="form-control" [(ngModel)]="orderRef" placeholder="مثال: #6aaf1afc" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="s-msg">تفاصيل الرسالة *</label>
+          <textarea id="s-msg" class="form-textarea" rows="4" [(ngModel)]="message" placeholder="اكتبي تفاصيل استفسارك هنا..."></textarea>
+        </div>
+
+        <button type="button" class="btn-primary submit-btn" (click)="submitSupport()">
+          <i class="bi bi-send-check"></i>
+          <span>إرسال الرسالة للدعم</span>
+        </button>
+      </div>
+
+      <ng-template #supportSuccess>
+        <div class="support-success fade-in">
+          <div class="success-ico"><i class="bi bi-check-circle-fill"></i></div>
+          <h3>تم تسجيل رسالتك بنجاح</h3>
+          <p>شكراً لتواصلك معنا يا {{ name }}. سيتولى فريق الدعم مراجعة رسالتك والرد عليك عبر {{ phone }}.</p>
+          <button type="button" class="btn-outline" (click)="resetSupport()">إرسال رسالة أخرى</button>
+        </div>
+      </ng-template>
     </div>
   </div>
-
 </section>

@@ -1,34 +1,48 @@
 <section class="guarantee-page" dir="rtl">
+  <header class="luxury-page-hero">
+    <span class="luxury-eyebrow"><i class="bi bi-patch-check-fill"></i> سياسة الضمان والأصالة</span>
+    <h1>ضمان المنتجات الأصلية 100%</h1>
+    <p>نلتزم في زُبير أونلاين بتوفير مستحضرات أصلية ومعتمدة مباشرة من الموزعين الرسميين والعلامات العالمية.</p>
+  </header>
 
-  
-  <div class="guarantee-hero">
-    <h1 class="guarantee-title">ضمان منتجاتنا</h1>
-    <p class="guarantee-subtitle">سياسة الضمان والأصالة</p>
-  </div>
-
-  
-  <div class="guarantee-content">
-
-    <div class="guarantee-intro">
-      <h2>منتجات أصلية 100% – ضمانك لجودة عالية</h2>
-      <p>
-        نضمن لك الحصول على منتجات أصلية 100% من العلامات التجارية المعروفة، مع ضمان الاستبدال والاسترجاع في حالة وجود مشكلة في المنتج.
-      </p>
-    </div>
-
-    <h3 class="section-heading">ماذا يشمل ضمان منتجاتنا؟</h3>
-
-    
-    <div class="guarantee-item" *ngFor="let section of sections; let i = index" [class.active]="section.open">
-      <button class="guarantee-header" (click)="toggle(i)">
-        <span>{{ section.title }}</span>
-        <span class="guarantee-icon">{{ section.open ? '−' : '+' }}</span>
-      </button>
-
-      <div class="guarantee-body" [class.open]="section.open">
-        <div [innerHTML]="section.content"></div>
+  <div class="luxury-container guarantee-shell">
+    <div class="guarantee-pillars">
+      <div class="pillar-card">
+        <i class="bi bi-patch-check-fill"></i>
+        <h3>مصدر موثوق</h3>
+        <p>استيراد وتوريد مباشر من العلامات المعتمدة</p>
+      </div>
+      <div class="pillar-card">
+        <i class="bi bi-shield-check"></i>
+        <h3>فحص وجودة</h3>
+        <p>مراجعة التعبئة وتاريخ الصلاحية قبل الشحن</p>
+      </div>
+      <div class="pillar-card">
+        <i class="bi bi-arrow-repeat"></i>
+        <h3>استبدال مرن</h3>
+        <p>ضمان واضح خلال 72 ساعة من الاستلام</p>
       </div>
     </div>
 
+    <div class="guarantee-list">
+      <article class="guarantee-item" *ngFor="let section of sections; let i = index" [class.active]="section.open">
+        <button type="button" class="guarantee-header" (click)="toggle(i)" [attr.aria-expanded]="section.open">
+          <span>{{ section.title }}</span>
+          <i class="bi guarantee-icon" [class.bi-dash]="section.open" [class.bi-plus]="!section.open"></i>
+        </button>
+
+        <div class="guarantee-body" *ngIf="section.open">
+          <div [innerHTML]="section.content"></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="guarantee-cta">
+      <a routerLink="/product" class="btn-primary">
+        <span>تصفحي المنتجات الأصلية</span>
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <a routerLink="/consulting" class="btn-outline">اطلبي استشارة مجانية</a>
+    </div>
   </div>
 </section>

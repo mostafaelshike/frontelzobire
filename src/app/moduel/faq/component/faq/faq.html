@@ -1,24 +1,51 @@
 <section class="faq-page" dir="rtl">
+  <header class="luxury-page-hero">
+    <span class="luxury-eyebrow"><i class="bi bi-question-circle-fill"></i> مركز المساعدة</span>
+    <h1>الأسئلة المتكررة</h1>
+    <p>إجابات واضحة ومباشرة عن الطلبات، التوصيل، الأصالة، وسياسة الاستبدال في زُبير أونلاين.</p>
 
-  
-  <div class="faq-hero">
-    <h1 class="faq-title">أسئلتكم المتكررة جاوبناهم</h1>
-    <p class="faq-subtitle">إجابات من فريق زبير أونلاين</p>
-  </div>
-
-  
-  <div class="faq-content">
-
-    <div class="faq-item" *ngFor="let faq of faqs; let i = index" [class.active]="faq.open">
-      <button class="faq-question" (click)="toggle(i)">
-        <span>{{ faq.question }}</span>
-        <span class="faq-icon">{{ faq.open ? '−' : '+' }}</span>
+    <div class="faq-search">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="ابحث في الأسئلة الشائعة (مثال: التوصيل، الاستبدال، الدفع...)"
+      />
+      <button type="button" *ngIf="searchTerm" (click)="searchTerm = ''" aria-label="مسح البحث">
+        <i class="bi bi-x-circle-fill"></i>
       </button>
+    </div>
+  </header>
 
-      <div class="faq-answer" [class.open]="faq.open">
-        <p>{{ faq.answer }}</p>
-      </div>
+  <div class="luxury-container faq-shell">
+    <div class="faq-list" *ngIf="filteredFaqs.length; else emptyFaq">
+      <article class="faq-item" *ngFor="let faq of filteredFaqs" [class.active]="faq.open">
+        <button type="button" class="faq-question" (click)="toggle(faq)" [attr.aria-expanded]="faq.open">
+          <span>{{ faq.question }}</span>
+          <i class="bi faq-icon" [class.bi-dash]="faq.open" [class.bi-plus]="!faq.open"></i>
+        </button>
+
+        <div class="faq-answer" *ngIf="faq.open">
+          <p>{{ faq.answer }}</p>
+        </div>
+      </article>
     </div>
 
+    <ng-template #emptyFaq>
+      <div class="empty-msg">
+        لم يتم العثور على سؤال يطابق "{{ searchTerm }}". يمكنك التواصل مباشرة مع الدعم الفني.
+      </div>
+    </ng-template>
+
+    <div class="faq-cta">
+      <div>
+        <h3>لم تجدي إجابة سؤالك؟</h3>
+        <p>فريق الدعم والاستشارات جاهز لمساعدتك فوراً.</p>
+      </div>
+      <div class="faq-cta__actions">
+        <a routerLink="/sting" class="btn-primary">تواصل مع الدعم</a>
+        <a routerLink="/consulting" class="btn-outline">اطلبي استشارة</a>
+      </div>
+    </div>
   </div>
 </section>

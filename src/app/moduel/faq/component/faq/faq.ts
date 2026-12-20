@@ -7,12 +7,13 @@ import { Component } from '@angular/core';
   styleUrl: './faq.css',
 })
 export class Faq {
+  searchTerm = '';
 
   faqs = [
     {
       question: 'هل المنتجات أصلية 100%؟',
       answer: 'نعم، جميع منتجاتنا أصلية 100% ونتعامل مباشرة مع موزعين معتمدين وعلامات تجارية موثوقة.',
-      open: false
+      open: true
     },
     {
       question: 'كم مدة التوصيل داخل العراق؟',
@@ -36,7 +37,7 @@ export class Faq {
     },
     {
       question: 'كيف أتابع طلبي؟',
-      answer: 'بعد تأكيد الطلب راح توصلك رسالة بتفاصيل الشحنة، وتقدري تتواصلي معنا عبر الواتساب لأي استفسار.',
+      answer: 'يمكنك متابعة حالة كل طلب من صفحة "طلباتي" داخل حسابك، أو التواصل مع فريق الدعم الفني.',
       open: false
     },
     {
@@ -46,7 +47,7 @@ export class Faq {
     },
     {
       question: 'ما هي طرق الدفع المتاحة؟',
-      answer: 'الدفع عند الاستلام متاح حاليًا، ونعمل على إضافة خيارات دفع إلكتروني قريبًا.',
+      answer: 'الدفع نقداً عند الاستلام متاح حالياً لضمان راحتك واطمئنانك التام.',
       open: false
     },
     {
@@ -56,12 +57,18 @@ export class Faq {
     },
     {
       question: 'كيف أتواصل مع الدعم؟',
-      answer: 'تقدري تفتحي شكوى من صفحة الدعم، أو ترسلي رسالة على الواتساب، وفريقنا يرد عليكِ في أقرب وقت.',
+      answer: 'يمكنك إرسال رسالة من صفحة الدعم الفني أو الاتصال على 0784529784 خلال ساعات العمل.',
       open: false
     }
   ];
 
-  toggle(index: number) {
-    this.faqs[index].open = !this.faqs[index].open;
+  get filteredFaqs() {
+    const q = this.searchTerm.trim();
+    if (!q) return this.faqs;
+    return this.faqs.filter(f => f.question.includes(q) || f.answer.includes(q));
+  }
+
+  toggle(faq: { open: boolean }): void {
+    faq.open = !faq.open;
   }
 }

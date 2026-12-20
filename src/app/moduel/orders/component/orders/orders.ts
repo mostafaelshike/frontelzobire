@@ -39,6 +39,7 @@ export class Orders implements OnInit {
   loadOrders(): void {
     this.isLoading = true;
     this.errorMessage = '';
+    this.changeDetector.markForCheck();
 
     this.api.getAllMyOrders().subscribe({
       next: (orders) => {
@@ -71,8 +72,14 @@ export class Orders implements OnInit {
   }
 
   getImageUrl(path?: string): string {
-    if (!path) return 'assets/images/placeholder.png';
-    return this.api.getImageUrl(path);
+    return this.api.getImageUrl(path || '');
+  }
+
+  onImgError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img && !img.src.endsWith('placeholder.svg')) {
+      img.src = 'assets/images/placeholder.svg';
+    }
   }
 
   getStatusLabel(status: string): string {

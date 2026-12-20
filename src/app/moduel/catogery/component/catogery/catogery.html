@@ -1,215 +1,194 @@
 <section class="categories-page" dir="rtl">
-  
-  <header class="page-main-header">
-    <div class="header-content-wrapper">
-      <span class="header-badge">
-        <i class="bi bi-grid-fill text-gold"></i> قسم المتجر الشامل
-      </span>
-      <h1 class="main-title">تصفح الأقسام والمنتجات</h1>
-      <p class="main-subtitle">اكتشف تشكيلتنا الواسعة من المنتجات الأصلية والعناية المميزة</p>
-    </div>
+  <header class="luxury-page-hero">
+    <span class="luxury-eyebrow"><i class="bi bi-collection-fill"></i> أقسام المتجر</span>
+    <h1>{{ selectedCategory ? selectedCategory.name : 'تصفح الأقسام والمنتجات' }}</h1>
+    <p>اكتشفي تشكيلتنا المختارة من منتجات العناية الأصلية المصنفة لتسهيل وصولك لما تحتاجينه.</p>
   </header>
 
-  <div class="categories-toolbar">
-    <div class="search-box">
-      <i class="bi bi-search search-icon"></i>
-      <input
-        type="text"
-        placeholder="ابحث عن منتج بالاسم أو الوصف..."
-        [value]="searchQuery"
-        (input)="onSearch($any($event.target).value)"
-      />
-      <button
-        *ngIf="searchQuery"
-        type="button"
-        class="clear-search-btn"
-        (click)="onSearch('')"
-        aria-label="مسح البحث"
-      >
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
+  <div class="luxury-container cat-shell">
+    <div class="categories-toolbar">
+      <div class="search-box">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          type="text"
+          placeholder="ابحث داخل القسم عن منتج..."
+          [value]="searchQuery"
+          (input)="onSearch($any($event.target).value)"
+        />
+        <button
+          *ngIf="searchQuery"
+          type="button"
+          class="clear-search-btn"
+          (click)="onSearch('')"
+          aria-label="مسح البحث"
+        >
+          <i class="bi bi-x-circle-fill"></i>
+        </button>
+      </div>
 
-    <button
-      type="button"
-      class="mobile-filter-toggle"
-      (click)="toggleFilters()"
-      [attr.aria-expanded]="isFiltersOpen"
-      aria-controls="categories-filters"
-    >
-      <i class="bi bi-funnel"></i>
-      <span>الفلاتر</span>
-      <i class="bi" [class.bi-chevron-down]="!isFiltersOpen" [class.bi-chevron-up]="isFiltersOpen"></i>
-    </button>
-
-    <div class="sort-dropdown">
-      <i class="bi bi-sort-down sort-icon"></i>
-      <select
-        [value]="sortOrder"
-        (change)="onSort($any($event.target).value)"
-      >
-        <option value="الأحدث">الأحدث</option>
-        <option value="الأقل سعرًا">الأقل سعرًا</option>
-        <option value="الأعلى سعرًا">الأعلى سعرًا</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="categories-layout">
-
-    <button
-      type="button"
-      class="filters-backdrop"
-      *ngIf="isFiltersOpen"
-      (click)="closeFilters()"
-      aria-label="إغلاق الفلاتر"
-    ></button>
-
-    <aside id="categories-filters" class="categories-sidebar" [class.open]="isFiltersOpen">
-      <div class="sidebar-header-flex">
-        <h3 class="sidebar-title">
-          <i class="bi bi-collection-fill text-gold"></i> الأقسام
-        </h3>
+      <div class="toolbar-actions">
         <button
           type="button"
-          class="sidebar-close"
-          (click)="closeFilters()"
-          aria-label="إغلاق الفلاتر"
+          class="mobile-filter-toggle"
+          (click)="toggleFilters()"
+          [attr.aria-expanded]="isFiltersOpen"
+          aria-controls="categories-filters"
         >
-          <i class="bi bi-x-lg"></i>
+          <i class="bi bi-collection"></i>
+          <span>الأقسام</span>
         </button>
-      </div>
 
+        <div class="sort-dropdown">
+          <i class="bi bi-arrow-down-up sort-icon"></i>
+          <select [value]="sortOrder" (change)="onSort($any($event.target).value)" aria-label="الترتيب">
+            <option value="الأحدث">الأحدث</option>
+            <option value="الأقل سعرًا">الأقل سعرًا</option>
+            <option value="الأعلى سعرًا">الأعلى سعرًا</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Category Showcase Banner -->
+    <div class="active-cat-banner fade-in" *ngIf="selectedCategory && !isLoading">
+      <div class="active-cat-banner__info">
+        <img
+          [src]="getImageUrl(selectedCategory.image)"
+          [alt]="selectedCategory.name"
+          (error)="onCatImageError($event)"
+        />
+        <div>
+          <span class="cat-badge">القسم المحدد</span>
+          <h2>{{ selectedCategory.name }}</h2>
+          <span class="cat-count num-tabular" *ngIf="!isProductsLoading">{{ totalItems }} منتج متاح</span>
+        </div>
+      </div>
+      <button type="button" class="btn-outline" (click)="selectAllCategories()">
+        <i class="bi bi-grid"></i>
+        <span>عرض كل الأقسام</span>
+      </button>
+    </div>
+
+    <div class="categories-layout">
       <button
         type="button"
-        class="clear-category-filter"
-        (click)="clearFilters()"
-        [disabled]="selectedCategory === null"
-      >
-        <i class="bi bi-x-circle"></i>
-        إلغاء الفلتر
-      </button>
+        class="filters-backdrop"
+        *ngIf="isFiltersOpen"
+        (click)="closeFilters()"
+        aria-label="إغلاق الأقسام"
+      ></button>
 
-     
-
-      <div class="skeleton-sidebar" *ngIf="isLoading">
-        <div class="skeleton-category" *ngFor="let item of [1,2,3,4,5,6]">
-          <div class="skeleton-category-image"></div>
-          <div class="skeleton-category-text">
-            <div class="skeleton-line"></div>
-            <div class="skeleton-line small"></div>
-          </div>
-        </div>
-      </div>
-
-      <ul class="categories-list fade-in" *ngIf="!isLoading && categories.length > 0">
-        <li
-          class="category-item"
-          *ngFor="let category of categories"
-          [class.active]="selectedCategory?._id === category._id"
-          (click)="selectCategory(category)"
-        >
-          <img
-            [src]="getImageUrl(category.image)"
-            [alt]="category.name"
-            loading="lazy"
-          />
-          <div class="cat-info">
-            <span class="cat-name">{{ category.name }}</span>
-          </div>
-          <i class="bi bi-chevron-left arrow-indicator"></i>
-        </li>
-      </ul>
-
-      <div class="sidebar-empty" *ngIf="!isLoading && categories.length === 0">
-        <i class="bi bi-folder-x"></i>
-        لا توجد أقسام مسجلة
-      </div>
-    </aside>
-
-    <main class="products-area">
-      
-      <div class="error-msg-box" *ngIf="errorMessage && !isLoading">
-        <i class="bi bi-exclamation-triangle-fill text-danger"></i>
-        <div class="error-text">
-          <h4>حدث خطأ</h4>
-          <p>{{ errorMessage }}</p>
-        </div>
-        <button class="btn-retry" (click)="loadInitialData()">
-          <i class="bi bi-arrow-clockwise"></i> إعادة المحاولة
-        </button>
-      </div>
-
-      <div class="products-grid" *ngIf="isLoading || isProductsLoading">
-        <div class="product-card skeleton-card" *ngFor="let item of shimmerArr">
-          <div class="product-image-container">
-            <div class="skeleton-product-image"></div>
-          </div>
-          <div class="product-info">
-            <div class="skeleton-line title-line"></div>
-            <div class="skeleton-line desc-line"></div>
-            <div class="skeleton-line desc-line short"></div>
-            <div class="product-footer">
-              <div class="skeleton-line price-line"></div>
-              <div class="skeleton-circle"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <ng-container *ngIf="!isLoading && !isProductsLoading && !errorMessage">
-        
-        <div class="empty-msg" *ngIf="filteredProducts.length === 0">
-          <div class="empty-icon-wrap">
-            <i class="bi bi-bag-x"></i>
-          </div>
-          <h3>لا توجد منتجات</h3>
-          <p>لم نجد أي منتجات تطابق القسم أو عبارة البحث الحالية.</p>
-          <button class="btn-reset-filters" (click)="selectAllCategories(); onSearch('')">
-            <i class="bi bi-arrow-counterclockwise"></i> إظهار كل المنتجات
+      <aside id="categories-filters" class="categories-sidebar" [class.open]="isFiltersOpen">
+        <div class="sidebar-header-flex">
+          <h3 class="sidebar-title"><i class="bi bi-collection-fill"></i> الأقسام</h3>
+          <button type="button" class="sidebar-close" (click)="closeFilters()" aria-label="إغلاق">
+            <i class="bi bi-x-lg"></i>
           </button>
         </div>
 
-        <div class="products-grid fade-in" *ngIf="filteredProducts.length > 0">
-          <article
-            class="product-card"
-            *ngFor="let product of paginatedProducts"
-            (click)="goToProduct(product._id)"
-          >
-            <div class="product-media">
-              <span class="sale-badge" *ngIf="discountOf(product) as off">خصم {{ off }}%</span>
-              <span class="stock-pill" [class.low]="isLimited(product)">{{ stockLabel(product) }}</span>
-              <img [src]="getImageUrl(product.images[0] || '')" [alt]="product.title" loading="lazy" />
+        <div class="skeleton-sidebar" *ngIf="isLoading" aria-hidden="true">
+          <div class="skeleton-category" *ngFor="let item of [1,2,3,4,5,6]">
+            <div class="shimmer skeleton-category-image"></div>
+            <div class="skeleton-category-text">
+              <div class="shimmer skel-line"></div>
+              <div class="shimmer skel-line short"></div>
             </div>
-            <div class="product-body">
-              <h3>{{ product.title }}</h3>
-              <div class="price-row">
-                <div class="price">
-                  <strong>{{ product.price | number }}</strong>
-                  <small>د.ع</small>
-                  <del *ngIf="listPrice(product) as old">{{ old | number }}</del>
-                </div>
-                <button type="button" class="add-btn" (click)="addToCart(product, $event)" aria-label="إضافة إلى السلة">
-                  <i class="bi bi-bag-plus"></i>
-                  <span>أضف</span>
-                </button>
-              </div>
-            </div>
-          </article>
+          </div>
         </div>
 
-      </ng-container>
+        <ul class="categories-list fade-in" *ngIf="!isLoading && categories.length > 0">
+          <li
+            class="category-item category-item--all"
+            [class.active]="!selectedCategoryId"
+            (click)="selectAllCategories()"
+          >
+            <div class="all-cat-icon"><i class="bi bi-grid-fill"></i></div>
+            <div class="cat-info">
+              <span class="cat-name">جميع الأقسام</span>
+            </div>
+            <i class="bi bi-chevron-left arrow-indicator"></i>
+          </li>
 
-      <app-pagination
-        *ngIf="(totalItems > 0 && !errorMessage) || isLoading || isProductsLoading"
-        [totalItems]="totalItems"
-        [currentPage]="currentPage"
-        [pageSize]="pageSize"
-        [showWhenSinglePage]="true"
-        [isLoading]="isLoading || isProductsLoading"
-        (pageChange)="onPageChange($event)"
-        (pageSizeChange)="onPageSizeChange($event)"
-      ></app-pagination>
-    </main>
+          <li
+            class="category-item"
+            *ngFor="let category of categories"
+            [class.active]="selectedCategoryId === category._id"
+            (click)="selectCategory(category)"
+          >
+            <img
+              [src]="getImageUrl(category.image)"
+              [alt]="category.name"
+              loading="lazy"
+              (error)="onCatImageError($event)"
+            />
+            <div class="cat-info">
+              <span class="cat-name">{{ category.name }}</span>
+            </div>
+            <i class="bi bi-chevron-left arrow-indicator"></i>
+          </li>
+        </ul>
+
+        <div class="sidebar-empty" *ngIf="!isLoading && categories.length === 0">
+          <i class="bi bi-folder-x"></i>
+          <span>لا توجد أقسام مسجلة</span>
+        </div>
+      </aside>
+
+      <main class="products-area">
+        <div class="error-msg" *ngIf="errorMessage && !isLoading">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span>{{ errorMessage }}</span>
+          <button type="button" class="btn-secondary" (click)="loadInitialData()">إعادة المحاولة</button>
+        </div>
+
+        <div class="products-grid" *ngIf="isLoading || isProductsLoading">
+          <div class="shimmer-card" *ngFor="let item of shimmerArr">
+            <div class="shimmer shimmer-img"></div>
+            <div class="shimmer shimmer-line"></div>
+            <div class="shimmer shimmer-line-sm"></div>
+            <div class="shimmer shimmer-price"></div>
+          </div>
+        </div>
+
+        <ng-container *ngIf="!isLoading && !isProductsLoading && !errorMessage">
+          <div class="empty-msg" *ngIf="products.length === 0">
+            <div class="empty-icon-wrap"><i class="bi bi-bag-x"></i></div>
+            <h3>لا توجد منتجات مطابقة</h3>
+            <p>لم نجد منتجات مطابقة للقسم أو عبارة البحث الحالية.</p>
+            <button type="button" class="btn-primary" (click)="clearFilters()">
+              <i class="bi bi-arrow-counterclockwise"></i>
+              <span>إظهار كل المنتجات</span>
+            </button>
+          </div>
+
+          <div class="products-grid fade-in" *ngIf="products.length > 0">
+            <app-product-card
+              *ngFor="let product of products"
+              [product]="product"
+              [isAdding]="addingProductId === product._id"
+              (addToCart)="addToCart($event)"
+              (quickView)="openQuickView($event)"
+            ></app-product-card>
+          </div>
+        </ng-container>
+
+        <app-pagination
+          *ngIf="(totalItems > 0 && !errorMessage) || isLoading || isProductsLoading"
+          [totalItems]="totalItems"
+          [currentPage]="currentPage"
+          [pageSize]="pageSize"
+          [showWhenSinglePage]="true"
+          [isLoading]="isLoading || isProductsLoading"
+          (pageChange)="onPageChange($event)"
+          (pageSizeChange)="onPageSizeChange($event)"
+        ></app-pagination>
+      </main>
+    </div>
   </div>
 </section>
+
+<app-product-detail
+  *ngIf="quickViewProductId"
+  [productId]="quickViewProductId"
+  (close)="closeQuickView()"
+></app-product-detail>

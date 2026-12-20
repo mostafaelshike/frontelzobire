@@ -1,143 +1,266 @@
 <main class="checkout-page" dir="rtl">
-	<header class="checkout-header">
-		<div>
-			<p class="eyebrow"><i class="bi bi-shield-check text-gold"></i> الخطوة الأخيرة</p>
-			<h1>إتمام الطلب والدفع</h1>
-			<p>أكمل بيانات التوصيل لتأكيد مشترياتك وشحن طلبك بأسرع وقت</p>
-		</div>
-		<button class="back-link" type="button" routerLink="/product">
-			<i class="bi bi-arrow-right"></i> متابعة التسوق
-		</button>
-	</header>
+  <header class="luxury-page-hero">
+    <span class="luxury-eyebrow"><i class="bi bi-bag-check-fill"></i> حقيبة التسوق وإتمام الطلب</span>
+    <h1>مراجعة السلة وتأكيد الطلب</h1>
+    <p>تحققي من منتجاتك المختارة وأدخلي عنوان التوصيل لإرسال طلبك بأسرع وقت.</p>
+  </header>
 
-	<div class="checkout-steps">
-		<span class="step active"><b>1</b> <i class="bi bi-bag-check"></i> السلة</span>
-		<i class="bi bi-chevron-left step-arrow"></i>
-		<span class="step active"><b>2</b> <i class="bi bi-geo-alt"></i> العنوان</span>
-		<i class="bi bi-chevron-left step-arrow"></i>
-		<span class="step"><b>3</b> <i class="bi bi-patch-check"></i> التأكيد</span>
-	</div>
+  <div class="luxury-container shop-shell">
+    <div class="checkout-top-bar">
+      <div class="checkout-steps">
+        <span class="step active"><b>1</b> <i class="bi bi-bag-check"></i> السلة</span>
+        <i class="bi bi-chevron-left step-arrow"></i>
+        <span class="step active"><b>2</b> <i class="bi bi-geo-alt"></i> بيانات التوصيل</span>
+        <i class="bi bi-chevron-left step-arrow"></i>
+        <span class="step"><b>3</b> <i class="bi bi-patch-check"></i> التأكيد</span>
+      </div>
 
-	
-	<div class="error-container" *ngIf="errorMessage && !isLoading">
-		<i class="bi bi-exclamation-triangle-fill text-danger"></i>
-		<p>{{ errorMessage }}</p>
-		<button class="btn-retry" (click)="loadCart()">
-			<i class="bi bi-arrow-clockwise"></i> إعادة المحاولة
-		</button>
-	</div>
+      <a routerLink="/product" class="btn-outline">
+        <i class="bi bi-arrow-right"></i>
+        <span>متابعة التسوق</span>
+      </a>
+    </div>
 
-	
-	<div class="checkout-skeleton" *ngIf="isLoading" aria-hidden="true">
-		<section class="checkout-skeleton__panel">
-			<div class="shimmer checkout-skeleton__heading"></div>
-			<div class="checkout-skeleton__fields">
-				<div class="shimmer checkout-skeleton__field" *ngFor="let item of [1,2,3,4]"></div>
-			</div>
-			<div class="shimmer checkout-skeleton__button"></div>
-		</section>
-		<aside class="checkout-skeleton__panel">
-			<div class="shimmer checkout-skeleton__heading"></div>
-			<div class="checkout-skeleton__item" *ngFor="let item of [1,2,3]">
-				<div class="shimmer checkout-skeleton__image"></div>
-				<div class="checkout-skeleton__item-lines">
-					<div class="shimmer checkout-skeleton__line"></div>
-					<div class="shimmer checkout-skeleton__line checkout-skeleton__line--short"></div>
-				</div>
-			</div>
-			<div class="shimmer checkout-skeleton__total"></div>
-		</aside>
-	</div>
+    <div class="error-msg" *ngIf="errorMessage && !isLoading">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>{{ errorMessage }}</span>
+      <button type="button" class="btn-secondary" (click)="loadCart()">إعادة المحاولة</button>
+    </div>
 
-	<div class="checkout-layout fade-in" *ngIf="!isLoading && !errorMessage">
-		<section class="checkout-form-panel" *ngIf="cartItems.length; else emptyCart">
-			<div class="panel-heading">
-				<span class="heading-icon">01</span>
-				<div>
-					<h2>بيانات التوصيل</h2>
-					<p>أين نرسل طلبك؟</p>
-				</div>
-			</div>
+    <div class="checkout-skeleton" *ngIf="isLoading" aria-hidden="true">
+      <section class="panel-card">
+        <div class="shimmer skel-head"></div>
+        <div class="skel-item" *ngFor="let i of [1,2]">
+          <div class="shimmer skel-img"></div>
+          <div class="skel-lines">
+            <div class="shimmer skel-line"></div>
+            <div class="shimmer skel-line short"></div>
+          </div>
+        </div>
+      </section>
+      <aside class="panel-card">
+        <div class="shimmer skel-head"></div>
+        <div class="shimmer skel-total"></div>
+        <div class="shimmer skel-btn"></div>
+      </aside>
+    </div>
 
-			<div class="form-grid">
-				<label>
-					المحافظة / المدينة
-					<input [(ngModel)]="shippingAddress.city" placeholder="مثال: البصرة / بغداد" />
-				</label>
-				<label>
-					رقم الهاتف
-					<input [(ngModel)]="shippingAddress.phone" type="tel" placeholder="07xxxxxxxxx" />
-				</label>
-				<label class="full-field">
-					العنوان بالتفصيل
-					<input [(ngModel)]="shippingAddress.street" placeholder="المنطقة، الشارع، أقرب نقطة دالة" />
-				</label>
-				<label class="full-field">
-					ملاحظات إضافية (اختياري)
-					<textarea [(ngModel)]="shippingAddress.details" rows="3" placeholder="ملاحظات للمندوب أو وقت التسليم المفضل"></textarea>
-				</label>
-			</div>
+    <div class="checkout-layout fade-in" *ngIf="!isLoading && !errorMessage">
+      <ng-container *ngIf="cartItems.length; else emptyCart">
+        <div class="main-col">
+          <!-- Cart Items Section -->
+          <section class="panel-card">
+            <div class="panel-heading">
+              <span class="heading-num">01</span>
+              <div>
+                <h2>المنتجات في سلتك</h2>
+                <p class="num-tabular">{{ totalQuantity }} {{ totalQuantity === 1 ? 'قطعة مختارة' : 'قطع مختارة' }}</p>
+              </div>
+            </div>
 
-			<div class="payment-box">
-				<span class="payment-icon"><i class="bi bi-cash-stack"></i></span>
-				<div>
-					<strong>الدفع نقدًا عند الاستلام</strong>
-					<small>ادفع للمندوب نقدًا بكل أمان عند وصول شحنتك</small>
-				</div>
-				<span class="selected-mark"><i class="bi bi-check2-circle"></i></span>
-			</div>
+            <div class="cart-rows">
+              <article
+                class="cart-row"
+                *ngFor="let item of cartItems"
+                [class.is-updating]="updatingProductId === item.product._id"
+              >
+                <a class="cart-row__img" [routerLink]="['/product', item.product._id]">
+                  <img
+                    [src]="getImageUrl(item)"
+                    [alt]="item.product.title"
+                    loading="lazy"
+                    (error)="onImageError($event)"
+                  />
+                </a>
 
-			<button class="confirm-button" type="button" (click)="submitOrder()" [disabled]="isSubmitting">
-				<ng-container *ngIf="!isSubmitting">
-					<i class="bi bi-check2-all"></i> تأكيد الطلب الآن
-				</ng-container>
-				<ng-container *ngIf="isSubmitting">
-					<span class="spinner-border-sm"></span> جارٍ تأكيد الطلب...
-				</ng-container>
-			</button>
-		</section>
+                <div class="cart-row__info">
+                  <a class="cart-row__title" [routerLink]="['/product', item.product._id]">
+                    {{ item.product.title }}
+                  </a>
+                  <span class="cart-row__unit num-tabular">
+                    سعر الوحدة: {{ item.product.price | number }} د.ع
+                  </span>
 
-		<aside class="order-summary" *ngIf="cartItems.length">
-			<div class="panel-heading summary-heading">
-				<span class="heading-icon">02</span>
-				<div>
-					<h2>ملخص الطلب</h2>
-					<p>{{ cartItems.length }} منتجات مختارة</p>
-				</div>
-			</div>
+                  <div class="cart-row__controls">
+                    <div class="qty-pill" role="group" aria-label="تعديل الكمية">
+                      <button
+                        type="button"
+                        (click)="updateQuantity(item, -1)"
+                        [disabled]="updatingProductId === item.product._id"
+                        aria-label="تقليل الكمية"
+                      >
+                        <i class="bi bi-dash"></i>
+                      </button>
+                      <span class="num-tabular">{{ item.quantity }}</span>
+                      <button
+                        type="button"
+                        (click)="updateQuantity(item, 1)"
+                        [disabled]="updatingProductId === item.product._id"
+                        aria-label="زيادة الكمية"
+                      >
+                        <i class="bi bi-plus"></i>
+                      </button>
+                    </div>
 
-			<div class="summary-item" *ngFor="let item of cartItems">
-				<img [src]="getImageUrl(item)" [alt]="item.product.title" loading="lazy" />
-				<div>
-					<strong>{{ item.product.title }}</strong>
-					<small>الكمية: {{ item.quantity }}</small>
-				</div>
-				<b>{{ getItemTotal(item) | number }} د.ع</b>
-			</div>
+                    <button
+                      type="button"
+                      class="row-remove-btn"
+                      (click)="removeItem(item.product._id)"
+                      [disabled]="updatingProductId === item.product._id"
+                      aria-label="حذف المنتج من السلة"
+                    >
+                      <i class="bi bi-trash3"></i>
+                      <span>حذف</span>
+                    </button>
+                  </div>
+                </div>
 
-			<div class="summary-line">
-				<span>المجموع الفرعي</span>
-				<b>{{ cartTotal | number }} د.ع</b>
-			</div>
-			<div class="summary-line">
-				<span>التوصيل</span>
-				<b class="free"><i class="bi bi-truck"></i> مجاني</b>
-			</div>
-			<div class="summary-total">
-				<span>المبلغ الإجمالي</span>
-				<b>{{ cartTotal | number }} د.ع</b>
-			</div>
-		</aside>
-	</div>
+                <div class="cart-row__subtotal num-tabular">
+                  <strong>{{ getItemTotal(item) | number }}</strong>
+                  <span>د.ع</span>
+                </div>
+              </article>
+            </div>
+          </section>
 
-	<ng-template #emptyCart>
-		<div class="empty-checkout fade-in">
-			<div class="empty-icon-wrap"><i class="bi bi-cart-x"></i></div>
-			<h2>سلة المشتريات فارغة</h2>
-			<p>لم تقم بإضافة أي منتجات للسلة بعد. استكشف العروض الحصرية الآن!</p>
-			<a routerLink="/product" class="btn-shop-now">
-				<i class="bi bi-bag"></i> تصفح المنتجات
-			</a>
-		</div>
-	</ng-template>
+          <!-- Shipping Form Section -->
+          <section class="panel-card">
+            <div class="panel-heading">
+              <span class="heading-num">02</span>
+              <div>
+                <h2>بيانات التوصيل والدفع</h2>
+                <p>أدخلي عنوان الاستلام بدقة لضمان وصول طلبك في الموعد</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field-wrap">
+                <label class="form-label" for="city">المحافظة / المدينة *</label>
+                <input
+                  id="city"
+                  class="form-control"
+                  [class.is-invalid]="cityInvalid"
+                  [(ngModel)]="shippingAddress.city"
+                  placeholder="مثال: البصرة / بغداد / أربيل"
+                />
+                <small class="field-err" *ngIf="cityInvalid">يرجى إدخال المحافظة أو المدينة</small>
+              </div>
+
+              <div class="field-wrap">
+                <label class="form-label" for="phone">رقم الهاتف للتواصل *</label>
+                <input
+                  id="phone"
+                  type="tel"
+                  class="form-control"
+                  [class.is-invalid]="phoneInvalid"
+                  [(ngModel)]="shippingAddress.phone"
+                  placeholder="07xxxxxxxxx"
+                />
+                <small class="field-err" *ngIf="phoneInvalid">يرجى إدخال رقم هاتف صحيح</small>
+              </div>
+
+              <div class="field-wrap full-field">
+                <label class="form-label" for="street">العنوان بالتفصيل *</label>
+                <input
+                  id="street"
+                  class="form-control"
+                  [class.is-invalid]="streetInvalid"
+                  [(ngModel)]="shippingAddress.street"
+                  placeholder="المنطقة، الشارع، أقرب نقطة دالة"
+                />
+                <small class="field-err" *ngIf="streetInvalid">يرجى إدخال العنوان بالتفصيل</small>
+              </div>
+
+              <div class="field-wrap full-field">
+                <label class="form-label" for="details">ملاحظات إضافية (اختياري)</label>
+                <textarea
+                  id="details"
+                  class="form-textarea"
+                  [(ngModel)]="shippingAddress.details"
+                  rows="3"
+                  placeholder="ملاحظات لمندوب التوصيل أو الوقت المفضل للاستلام"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="payment-box">
+              <span class="payment-icon"><i class="bi bi-cash-stack"></i></span>
+              <div>
+                <strong>الدفع نقداً عند الاستلام</strong>
+                <small>ادفع للمندوب بأمان بعد استلام شحنتك وفحصها</small>
+              </div>
+              <span class="selected-mark"><i class="bi bi-check-circle-fill"></i></span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Sticky Order Summary -->
+        <aside class="order-summary panel-card">
+          <div class="panel-heading">
+            <span class="heading-num">03</span>
+            <div>
+              <h2>ملخص الطلب</h2>
+              <p class="num-tabular">{{ cartItems.length }} منتجات</p>
+            </div>
+          </div>
+
+          <div class="summary-mini-list">
+            <div class="mini-item" *ngFor="let item of cartItems">
+              <span class="mini-title">{{ item.product.title }} × {{ item.quantity }}</span>
+              <strong class="num-tabular">{{ getItemTotal(item) | number }} د.ع</strong>
+            </div>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-line">
+            <span>المجموع الفرعي</span>
+            <strong class="num-tabular">{{ cartTotal | number }} د.ع</strong>
+          </div>
+          <div class="summary-line">
+            <span>حالة التوصيل</span>
+            <span class="delivery-pill"><i class="bi bi-truck"></i> توصيل سريع للمحافظات</span>
+          </div>
+
+          <div class="summary-total">
+            <span>الإجمالي الكلي</span>
+            <strong class="num-tabular">{{ cartTotal | number }} <small>د.ع</small></strong>
+          </div>
+
+          <button
+            type="button"
+            class="btn-primary confirm-button"
+            (click)="submitOrder()"
+            [disabled]="isSubmitting"
+          >
+            <ng-container *ngIf="!isSubmitting">
+              <i class="bi bi-check2-circle"></i>
+              <span>تأكيد الطلب الآن</span>
+            </ng-container>
+            <ng-container *ngIf="isSubmitting">
+              <span class="shop-spinner"></span>
+              <span>جارٍ تأكيد الطلب...</span>
+            </ng-container>
+          </button>
+
+          <div class="summary-trust">
+            <span><i class="bi bi-patch-check-fill"></i> منتجات أصلية 100%</span>
+            <span><i class="bi bi-shield-check"></i> استبدال خلال 72 ساعة</span>
+          </div>
+        </aside>
+      </ng-container>
+    </div>
+
+    <ng-template #emptyCart>
+      <div class="empty-checkout fade-in">
+        <div class="empty-icon-wrap"><i class="bi bi-bag"></i></div>
+        <h2>حقيبة التسوق فارغة</h2>
+        <p>لم تقومي بإضافة أي منتجات للسلة بعد. استكشفي تشكيلة العناية والجمال الأصلية الآن.</p>
+        <a routerLink="/product" class="btn-primary">
+          <i class="bi bi-shop"></i>
+          <span>تصفحي المنتجات</span>
+        </a>
+      </div>
+    </ng-template>
+  </div>
 </main>

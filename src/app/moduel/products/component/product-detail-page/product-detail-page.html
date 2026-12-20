@@ -1,0 +1,251 @@
+<section class="product-page" dir="rtl">
+  <div class="luxury-container">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="مسار التنقل">
+      <a routerLink="/">الرئيسية</a>
+      <i class="bi bi-chevron-left"></i>
+      <a routerLink="/product">المنتجات</a>
+      <ng-container *ngIf="product && getCategoryName(product.category)">
+        <i class="bi bi-chevron-left"></i>
+        <a [routerLink]="['/product']" [queryParams]="{ category: getCategoryId(product.category) || null }">
+          {{ getCategoryName(product.category) }}
+        </a>
+      </ng-container>
+      <ng-container *ngIf="product">
+        <i class="bi bi-chevron-left"></i>
+        <span class="current">{{ product.title }}</span>
+      </ng-container>
+    </nav>
+
+    <!-- Loading Skeleton -->
+    <div class="page-skeleton" *ngIf="isLoading" aria-hidden="true">
+      <div class="shimmer skel-stage"></div>
+      <div class="skel-info">
+        <div class="shimmer skel-badge"></div>
+        <div class="shimmer skel-title"></div>
+        <div class="shimmer skel-title short"></div>
+        <div class="shimmer skel-price"></div>
+        <div class="shimmer skel-line"></div>
+        <div class="shimmer skel-line"></div>
+        <div class="shimmer skel-line short"></div>
+        <div class="shimmer skel-btn"></div>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div class="detail-error" *ngIf="errorMessage && !isLoading">
+      <div class="detail-error__icon"><i class="bi bi-exclamation-triangle"></i></div>
+      <h2>تعذر عرض تفاصيل المنتج</h2>
+      <p>{{ errorMessage }}</p>
+      <div class="detail-error__actions">
+        <a routerLink="/product" class="btn-primary">العودة إلى المتجر</a>
+      </div>
+    </div>
+
+    <!-- Product Showcase -->
+    <div class="detail-grid fade-in" *ngIf="!isLoading && product">
+      <div class="gallery-col">
+        <div class="gallery-main">
+          <span class="discount-tag" *ngIf="discountOf() as off">
+            <i class="bi bi-stars"></i> خصم {{ off }}%
+          </span>
+
+          <span class="counter-tag num-tabular" *ngIf="product.images.length > 1">
+            {{ selectedIndex + 1 }} / {{ product.images.length }}
+          </span>
+
+          <img
+            class="main-photo"
+            [class.is-fading]="!imageVisible"
+            [src]="currentImageSrc"
+            [alt]="product.title"
+            (error)="onImageError(selectedIndex)"
+          />
+
+          <ng-container *ngIf="product.images.length > 1">
+            <button type="button" class="nav-arrow nav-arrow--prev" (click)="prevImage()" aria-label="الصورة السابقة">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+            <button type="button" class="nav-arrow nav-arrow--next" (click)="nextImage()" aria-label="الصورة التالية">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+          </ng-container>
+        </div>
+
+        <div class="thumbs-strip" *ngIf="product.images.length > 1">
+          <button
+            type="button"
+            class="thumb-item"
+            *ngFor="let img of product.images; let idx = index"
+            [class.active]="selectedIndex === idx"
+            (click)="selectImage(idx)"
+            [attr.aria-label]="'صورة المنتج ' + (idx + 1)"
+          >
+            <img [src]="getImageAt(idx, img)" [alt]="product.title" (error)="onImageError(idx)" />
+          </button>
+        </div>
+      </div>
+
+      <div class="info-col">
+        <div class="badges-row">
+          <a
+            class="meta-pill"
+            *ngIf="getCategoryName(product.category)"
+            [routerLink]="['/product']"
+            [queryParams]="{ category: getCategoryId(product.category) || null }"
+          >
+            <i class="bi bi-grid"></i>
+            <span>{{ getCategoryName(product.category) }}</span>
+          </a>
+
+          <a
+            class="meta-pill"
+            *ngIf="getBrandName(product.brand)"
+            [routerLink]="['/product']"
+            [queryParams]="{ brand: getBrandId(product.brand) || null }"
+          >
+            <i class="bi bi-award"></i>
+            <span>{{ getBrandName(product.brand) }}</span>
+          </a>
+
+          <span class="stock-badge" [class.available]="!isOutOfStock()" [class.unavailable]="isOutOfStock()">
+            <span class="dot"></span>
+            {{ stockLabel() }}
+          </span>
+        </div>
+
+        <h1 class="product-heading">{{ product.title }}</h1>
+
+        <div class="price-box">
+          <div class="price-current num-tabular">
+            <strong>{{ product.price | number }}</strong>
+            <span>د.ع</span>
+          </div>
+          <div class="price-old" *ngIf="listPrice() as old">
+            <del class="num-tabular">{{ old | number }} د.ع</del>
+            <span class="save-badge num-tabular" *ngIf="savingsAmount() > 0">
+              وفّر {{ savingsAmount() | number }} د.ع
+            </span>
+          </div>
+        </div>
+
+        <div class="purchase-panel">
+          <div class="qty-control" role="group" aria-label="اختيار الكمية">
+            <button type="button" (click)="decreaseQty()" [disabled]="quantity <= 1 || isOutOfStock()" aria-label="تقليل الكمية">
+              <i class="bi bi-dash"></i>
+            </button>
+            <span class="num-tabular">{{ quantity }}</span>
+            <button type="button" (click)="increaseQty()" [disabled]="isOutOfStock()" aria-label="زيادة الكمية">
+              <i class="bi bi-plus"></i>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="btn-primary add-to-cart-btn"
+            (click)="addToCart()"
+            [disabled]="isAddingToCart || isOutOfStock()"
+          >
+            <ng-container *ngIf="!isAddingToCart">
+              <i class="bi bi-bag-plus"></i>
+              <span>{{ isOutOfStock() ? 'غير متوفر حالياً' : 'أضف إلى السلة' }}</span>
+              <span class="num-tabular" *ngIf="!isOutOfStock()">• {{ (product.price * quantity) | number }} د.ع</span>
+            </ng-container>
+            <ng-container *ngIf="isAddingToCart">
+              <span class="btn-spinner"></span>
+              <span>جارٍ الإضافة...</span>
+            </ng-container>
+          </button>
+        </div>
+
+        <div class="assurance-row">
+          <span><i class="bi bi-patch-check-fill"></i> أصلي 100%</span>
+          <span><i class="bi bi-truck"></i> توصيل لجميع المحافظات</span>
+          <span><i class="bi bi-cash-stack"></i> الدفع عند الاستلام</span>
+        </div>
+
+        <div class="info-card">
+          <h2><i class="bi bi-card-text"></i> وصف المنتج</h2>
+          <p>{{ product.description || 'منتج عناية مختار بعناية ضمن تشكيلة زُبير أونلاين الأصلية.' }}</p>
+        </div>
+
+        <div class="info-card">
+          <h2><i class="bi bi-sliders"></i> المواصفات</h2>
+          <dl class="specs-dl">
+            <div *ngIf="getCategoryName(product.category)">
+              <dt>القسم</dt>
+              <dd>{{ getCategoryName(product.category) }}</dd>
+            </div>
+            <div *ngIf="getBrandName(product.brand)">
+              <dt>الماركة</dt>
+              <dd>{{ getBrandName(product.brand) }}</dd>
+            </div>
+            <div>
+              <dt>حالة التوفر</dt>
+              <dd>{{ stockLabel() }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="features-row" *ngIf="product.features">
+          <div class="feat-card" *ngIf="product.features.isOriginal">
+            <i class="bi bi-patch-check-fill"></i>
+            <div>
+              <strong>منتج أصلي</strong>
+              <span>مضمون 100%</span>
+            </div>
+          </div>
+          <div class="feat-card" *ngIf="product.features.warranty">
+            <i class="bi bi-shield-check"></i>
+            <div>
+              <strong>الضمان</strong>
+              <span>{{ product.features.warranty }}</span>
+            </div>
+          </div>
+          <div class="feat-card" *ngIf="product.features.returnPolicy">
+            <i class="bi bi-arrow-repeat"></i>
+            <div>
+              <strong>الاسترجاع</strong>
+              <span>{{ product.features.returnPolicy }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Products -->
+    <section class="related-section" *ngIf="!isLoading && (isRelatedLoading || relatedProducts.length)">
+      <div class="related-head">
+        <div>
+          <span class="luxury-eyebrow"><i class="bi bi-stars"></i> تشكيلة متناسقة</span>
+          <h2>منتجات ذات صلة</h2>
+        </div>
+        <a routerLink="/product" class="btn-outline">تصفح المزيد</a>
+      </div>
+
+      <div class="shimmer-grid" *ngIf="isRelatedLoading">
+        <div class="shimmer-card" *ngFor="let i of [1,2,3,4]">
+          <div class="shimmer shimmer-img"></div>
+          <div class="shimmer shimmer-line"></div>
+          <div class="shimmer shimmer-price"></div>
+        </div>
+      </div>
+
+      <div class="related-grid fade-in" *ngIf="!isRelatedLoading && relatedProducts.length">
+        <app-product-card
+          *ngFor="let item of relatedProducts"
+          [product]="item"
+          [isAdding]="addingRelatedId === item._id"
+          (addToCart)="addRelatedToCart($event)"
+          (quickView)="openQuickView($event)"
+        ></app-product-card>
+      </div>
+    </section>
+  </div>
+</section>
+
+<app-product-detail
+  *ngIf="quickViewProductId"
+  [productId]="quickViewProductId"
+  (close)="closeQuickView()"
+></app-product-detail>

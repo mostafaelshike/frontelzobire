@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { Products } from './component/products/products';
+import { ProductDetailPage } from './component/product-detail-page/product-detail-page';
 
 const routes: Routes = [
   {
@@ -9,7 +10,7 @@ const routes: Routes = [
   },
   {
     path: ':id',
-    component: Products
+    component: ProductDetailPage
   }
 ];
 

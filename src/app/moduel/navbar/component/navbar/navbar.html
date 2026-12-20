@@ -1,61 +1,109 @@
-
-<div class="header-wrapper" dir="rtl">
+<header class="header-wrapper" [class.is-scrolled]="isScrolled" dir="rtl">
   <div class="Topnav">
     <div class="topnav-content">
       <span><i class="bi bi-truck"></i> توصيل سريع لجميع محافظات العراق</span>
-      <span class="topnav-divider">•</span>
-      <span><i class="bi bi-patch-check-fill"></i> منتجات أصلية ومضمونة</span>
+      <span class="topnav-divider" aria-hidden="true">•</span>
+      <span><i class="bi bi-patch-check-fill"></i> منتجات أصلية 100%</span>
+      <span class="topnav-divider" aria-hidden="true">•</span>
+      <span><i class="bi bi-shield-check"></i> دفع آمن عند الاستلام</span>
     </div>
   </div>
 
   <div class="nav">
-    <div class="nav-left">
-      <button type="button" class="header__menu-btn" (click)="toggleMenu()" aria-label="القائمة">
+    <div class="nav-start">
+      <button
+        type="button"
+        class="header__menu-btn"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="isMenuOpen"
+        aria-label="فتح قائمة التصفح"
+      >
         <i class="bi" [class.bi-list]="!isMenuOpen" [class.bi-x-lg]="isMenuOpen"></i>
       </button>
 
-      <a routerLink="/" class="img-nav">
-        <img src="assets/images/logo-header.svg" alt="Zubair Online" height="42">
+      <a routerLink="/" class="brand-lockup" (click)="closeAll()">
+        <img src="assets/images/logo-header.svg" alt="زُبير أونلاين" height="40">
+        <div class="brand-lockup__text">
+          <strong>زُبير أونلاين</strong>
+          <span>عناية وجمال أصلي</span>
+        </div>
       </a>
     </div>
 
-    <div class="nav-center">
+    <nav class="nav-center" aria-label="التنقل الرئيسي">
       <ul>
-        <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">الرئيسية</a></li>
-        <li><a routerLink="/category" routerLinkActive="active">الأقسام</a></li>
-        <li><a routerLink="/brand" routerLinkActive="active">ماركاتنا</a></li>
-        <li><a routerLink="/product" routerLinkActive="active">المنتجات</a></li>
-        <li><a routerLink="/consulting" routerLinkActive="active">الاستشارات</a></li>
+        <li>
+          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">الرئيسية</a>
+        </li>
+        <li>
+          <a routerLink="/product" routerLinkActive="active">المنتجات</a>
+        </li>
+        <li>
+          <a routerLink="/category" routerLinkActive="active">الأقسام</a>
+        </li>
+        <li>
+          <a routerLink="/brand" routerLinkActive="active">ماركاتنا</a>
+        </li>
+        <li>
+          <a routerLink="/consulting" routerLinkActive="active">الاستشارات</a>
+        </li>
+        <li>
+          <a routerLink="/who-you" routerLinkActive="active">من نحن</a>
+        </li>
       </ul>
-    </div>
+    </nav>
 
     <div class="nav-actions">
-      <button type="button" class="nav-icon-btn" (click)="openSearch()" title="البحث">
+      <button
+        type="button"
+        class="nav-search-trigger"
+        (click)="openSearch()"
+        title="بحث في المتجر"
+        aria-label="فتح البحث"
+      >
         <i class="bi bi-search"></i>
+        <span>ابحث عن منتج...</span>
       </button>
 
-      <button type="button" class="nav-icon-btn" (click)="toggleCart()" title="السلة">
+      <button
+        type="button"
+        class="nav-icon-btn"
+        (click)="toggleCart()"
+        title="سلة المشتريات"
+        aria-label="سلة المشتريات"
+      >
         <i class="bi bi-bag"></i>
-        <span class="icon-badge cart-badge" *ngIf="cartCount > 0">{{ cartCount }}</span>
+        <span class="icon-badge num-tabular" *ngIf="cartCount > 0">{{ cartCount }}</span>
       </button>
 
-      <button type="button" class="nav-icon-btn" (click)="goToUser()" [title]="isLoggedIn ? 'ملفي الشخصي' : 'تسجيل الدخول'">
-        <img class="nav-user-avatar" src="assets/images/default-avatar.svg" [alt]="isLoggedIn ? 'صورة حسابي' : 'تسجيل الدخول'">
-        <span class="user-dot" *ngIf="isLoggedIn"></span>
+      <button
+        type="button"
+        class="nav-account-btn"
+        (click)="goToUser()"
+        [title]="isLoggedIn ? 'ملفي الشخصي' : 'تسجيل الدخول'"
+        [attr.aria-label]="isLoggedIn ? 'ملفي الشخصي' : 'تسجيل الدخول'"
+      >
+        <img class="nav-user-avatar" src="assets/images/default-avatar.svg" [alt]="isLoggedIn ? 'حسابي' : 'تسجيل الدخول'">
+        <span class="nav-account-label">{{ isLoggedIn ? (firstName || 'حسابي') : 'دخول' }}</span>
+        <span class="user-dot" *ngIf="isLoggedIn" aria-hidden="true"></span>
       </button>
     </div>
   </div>
-</div>
+</header>
 
-<div class="search-overlay" [class.open]="isSearchOpen" dir="rtl">
-  <div class="search-panel">
+<!-- Search Modal Panel -->
+<div class="search-overlay" [class.open]="isSearchOpen" dir="rtl" (click)="openSearch()">
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="البحث في المتجر" (click)="$event.stopPropagation()">
     <div class="search-panel-top">
       <div class="search-brand">
-        <i class="bi bi-search"></i>
-        <span>ابحث في المتجر</span>
+        <span class="search-brand__icon"><i class="bi bi-search"></i></span>
+        <div>
+          <strong>ابحث في زُبير أونلاين</strong>
+          <small>تصفح المنتجات حسب الاسم أو الماركة أو الفئة</small>
+        </div>
       </div>
 
-      <button type="button" class="search-close" (click)="openSearch()">
+      <button type="button" class="search-close" (click)="openSearch()" aria-label="إغلاق البحث">
         <i class="bi bi-x-lg"></i>
       </button>
     </div>
@@ -65,149 +113,149 @@
         <i class="bi bi-search"></i>
         <input
           type="text"
-          placeholder="ابحث عن منتج، ماركة أو قسم..."
+          placeholder="ابحث عن سيروم، مقشر، شامبو أو عطر..."
           [(ngModel)]="searchQuery"
           (keydown)="onSearchKeydown($event)"
           #searchInput
         >
-        <button type="button" *ngIf="searchQuery" (click)="searchQuery = ''">
+        <button type="button" class="search-clear" *ngIf="searchQuery" (click)="searchQuery = ''" aria-label="مسح النص">
           <i class="bi bi-x-circle-fill"></i>
         </button>
       </div>
 
-      <button type="button" class="search-submit" (click)="doSearch()">
+      <button type="button" class="btn-primary search-submit" (click)="doSearch()">
+        <span>بحث</span>
         <i class="bi bi-arrow-left"></i>
-        بحث
       </button>
     </div>
 
     <div class="search-suggestions">
-      <span>بحث سريع</span>
-      <button type="button" (click)="searchQuery = 'العناية بالبشرة'; doSearch()">العناية بالبشرة</button>
-      <button type="button" (click)="searchQuery = 'المستلزمات الطبية'; doSearch()">المستلزمات الطبية</button>
-      <button type="button" (click)="searchQuery = 'الماركات'; doSearch()">الماركات</button>
+      <span class="suggestions-label"><i class="bi bi-stars"></i> عمليات بحث شائعة:</span>
+      <button type="button" (click)="quickSearch('سيروم')">سيروم</button>
+      <button type="button" (click)="quickSearch('مقشر')">مقشر</button>
+      <button type="button" (click)="quickSearch('عطور')">عطور</button>
+      <button type="button" (click)="quickSearch('شامبو')">شامبو</button>
     </div>
   </div>
 </div>
 
-<div class="nav-overlay" [class.active]="isMenuOpen || isCartOpen || isSearchOpen" (click)="closeAll()"></div>
+<!-- Backdrop -->
+<div class="nav-overlay" [class.active]="isMenuOpen || isCartOpen" (click)="closeAll()"></div>
 
-<div class="nav-side" dir="rtl" [class.open]="isMenuOpen">
+<!-- Mobile Navigation Drawer -->
+<aside class="nav-side" dir="rtl" [class.open]="isMenuOpen" [attr.aria-hidden]="!isMenuOpen">
   <div class="nav-side-header">
     <div class="side-brand">
-      <i class="bi bi-grid-fill"></i>
-      <span>التصفح السريع</span>
+      <img src="assets/images/logo-header.svg" alt="زُبير أونلاين" height="32">
+      <span>زُبير أونلاين</span>
     </div>
 
-    <button type="button" class="nav-side-close" (click)="toggleMenu()">
+    <button type="button" class="nav-side-close" (click)="toggleMenu()" aria-label="إغلاق القائمة">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
 
   <div class="side-welcome">
-    <span>مرحباً بك في</span>
-    <strong>زُبير أونلاين</strong>
-    <p>تسوقي بهدوء، واختاري ما يناسبك</p>
+    <span>{{ isLoggedIn ? 'أهلاً بك' : 'مرحباً بك في' }}</span>
+    <strong>{{ isLoggedIn ? (userName || 'عضو زُبير أونلاين') : 'زُبير أونلاين' }}</strong>
+    <p>منتجات عناية وجمال أصلية 100% بتوصيل سريع</p>
+    <button type="button" class="side-account-cta" (click)="goToUser()">
+      <i class="bi" [class.bi-person-circle]="isLoggedIn" [class.bi-box-arrow-in-left]="!isLoggedIn"></i>
+      <span>{{ isLoggedIn ? 'عرض ملفي الشخصي' : 'تسجيل الدخول / حساب جديد' }}</span>
+    </button>
   </div>
 
-  <section>
-    <h2>الرئيسية والتسوق</h2>
+  <div class="side-scroll">
+    <section>
+      <h2>التسوق والأقسام</h2>
+      <a class="side-item" routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeAll()">
+        <div class="side-icon"><i class="bi bi-house-door"></i></div>
+        <span>الرئيسية</span>
+        <i class="bi bi-chevron-left side-arrow"></i>
+      </a>
+      <a class="side-item" routerLink="/product" routerLinkActive="is-active" (click)="closeAll()">
+        <div class="side-icon"><i class="bi bi-grid"></i></div>
+        <span>جميع المنتجات</span>
+        <i class="bi bi-chevron-left side-arrow"></i>
+      </a>
+      <a class="side-item" routerLink="/category" routerLinkActive="is-active" (click)="closeAll()">
+        <div class="side-icon"><i class="bi bi-collection"></i></div>
+        <span>الأقسام</span>
+        <i class="bi bi-chevron-left side-arrow"></i>
+      </a>
+      <a class="side-item" routerLink="/brand" routerLinkActive="is-active" (click)="closeAll()">
+        <div class="side-icon"><i class="bi bi-award"></i></div>
+        <span>ماركاتنا العالمية</span>
+        <i class="bi bi-chevron-left side-arrow"></i>
+      </a>
+      <a class="side-item" routerLink="/shop" routerLinkActive="is-active" (click)="closeAll()">
+        <div class="side-icon"><i class="bi bi-bag-check"></i></div>
+        <span>حقيبة التسوق وإتمام الطلب</span>
+        <i class="bi bi-chevron-left side-arrow"></i>
+      </a>
+    </section>
 
-    <div class="side-item" routerLink="/" (click)="closeAll()">
-      <div class="side-icon"><i class="bi bi-house-door"></i></div>
-      <span>الرئيسية</span>
-      <i class="bi bi-chevron-left side-arrow"></i>
-    </div>
+    <section>
+      <h2>الخدمات والضمان</h2>
+      <a class="side-item" routerLink="/consulting" routerLinkActive="is-active" (click)="closeAll()">
+        <div class="side-icon"><i class="bi bi-chat-heart"></i></div>
+        <span>الاستشارات الطبية والجمالية</span>
+        <i class="bi bi-chevron-left side-arrow"></i>
+      </a>
+      <a class="side-item" routerLink="/guarantee" routerLinkActive="is-active" (click)="closeAll()">
+        <div class="side-icon"><i class="bi bi-shield-check"></i></div>
+        <span>ضمان المنتجات الأصلية</span>
+        <i class="bi bi-chevron-left side-arrow"></i>
+      </a>
+      <a class="side-item" routerLink="/change" routerLinkActive="is-active" (click)="closeAll()">
+        <div class="side-icon"><i class="bi bi-arrow-repeat"></i></div>
+        <span>الاستبدال والاسترجاع</span>
+        <i class="bi bi-chevron-left side-arrow"></i>
+      </a>
+      <a class="side-item" routerLink="/faq" routerLinkActive="is-active" (click)="closeAll()">
+        <div class="side-icon"><i class="bi bi-question-circle"></i></div>
+        <span>الأسئلة المتكررة</span>
+        <i class="bi bi-chevron-left side-arrow"></i>
+      </a>
+    </section>
 
-    <div class="side-item" routerLink="/product" (click)="closeAll()">
-      <div class="side-icon"><i class="bi bi-grid"></i></div>
-      <span>المنتجات</span>
-      <i class="bi bi-chevron-left side-arrow"></i>
-    </div>
+    <section>
+      <h2>عن المتجر والدعم</h2>
+      <a class="side-item" routerLink="/who-you" routerLinkActive="is-active" (click)="closeAll()">
+        <div class="side-icon"><i class="bi bi-people"></i></div>
+        <span>من نحن</span>
+        <i class="bi bi-chevron-left side-arrow"></i>
+      </a>
+      <a class="side-item" routerLink="/hostory" routerLinkActive="is-active" (click)="closeAll()">
+        <div class="side-icon"><i class="bi bi-journal-text"></i></div>
+        <span>قصتنا</span>
+        <i class="bi bi-chevron-left side-arrow"></i>
+      </a>
+      <a class="side-item" routerLink="/sting" routerLinkActive="is-active" (click)="closeAll()">
+        <div class="side-icon"><i class="bi bi-headset"></i></div>
+        <span>مركز الدعم الفني</span>
+        <i class="bi bi-chevron-left side-arrow"></i>
+      </a>
+    </section>
+  </div>
+</aside>
 
-    <div class="side-item" routerLink="/category" (click)="closeAll()">
-      <div class="side-icon"><i class="bi bi-collection"></i></div>
-      <span>الأقسام</span>
-      <i class="bi bi-chevron-left side-arrow"></i>
-    </div>
-
-    <div class="side-item" routerLink="/brand" (click)="closeAll()">
-      <div class="side-icon"><i class="bi bi-tags"></i></div>
-      <span>ماركاتنا</span>
-      <i class="bi bi-chevron-left side-arrow"></i>
-    </div>
-  </section>
-
-  <section>
-    <h2>الخدمات</h2>
-
-    <div class="side-item" routerLink="/consulting" (click)="closeAll()">
-      <div class="side-icon"><i class="bi bi-chat-heart"></i></div>
-      <span>الاستشارات الطبية والجمالية</span>
-      <i class="bi bi-chevron-left side-arrow"></i>
-    </div>
-
-    <div class="side-item" routerLink="/guarantee" (click)="closeAll()">
-      <div class="side-icon"><i class="bi bi-shield-check"></i></div>
-      <span>ضمان المنتجات الأصلية</span>
-      <i class="bi bi-chevron-left side-arrow"></i>
-    </div>
-
-    <div class="side-item" routerLink="/faq" (click)="closeAll()">
-      <div class="side-icon"><i class="bi bi-question-circle"></i></div>
-      <span>الأسئلة المتكررة</span>
-      <i class="bi bi-chevron-left side-arrow"></i>
-    </div>
-  </section>
-
-  <section>
-    <h2>عن المتجر والدعم</h2>
-
-    <div class="side-item" routerLink="/change" (click)="closeAll()">
-      <div class="side-icon"><i class="bi bi-arrow-repeat"></i></div>
-      <span>الاستبدال والاسترجاع</span>
-      <i class="bi bi-chevron-left side-arrow"></i>
-    </div>
-
-    <div class="side-item" routerLink="/hostory" (click)="closeAll()">
-      <div class="side-icon"><i class="bi bi-journal-text"></i></div>
-      <span>قصتنا</span>
-      <i class="bi bi-chevron-left side-arrow"></i>
-    </div>
-
-    <div class="side-item" routerLink="/who-you" (click)="closeAll()">
-      <div class="side-icon"><i class="bi bi-people"></i></div>
-      <span>من نحن</span>
-      <i class="bi bi-chevron-left side-arrow"></i>
-    </div>
-
-    <div class="side-item" routerLink="/sting" (click)="closeAll()">
-      <div class="side-icon"><i class="bi bi-headset"></i></div>
-      <span>الدعم الفني</span>
-      <i class="bi bi-chevron-left side-arrow"></i>
-    </div>
-  </section>
-</div>
-
-<div class="cart-side" dir="rtl" [class.open]="isCartOpen">
+<!-- Cart Slide-Over Drawer -->
+<aside class="cart-side" dir="rtl" [class.open]="isCartOpen" [attr.aria-hidden]="!isCartOpen">
   <div class="drawer-header">
     <div class="drawer-title">
-      <div class="drawer-icon cart-color">
+      <div class="drawer-icon">
         <i class="bi bi-bag-check"></i>
       </div>
       <div>
         <h3>سلة المشتريات</h3>
-        <span>{{ cartCount }} منتجات في السلة</span>
+        <span class="num-tabular">{{ cartCount }} {{ cartCount === 1 ? 'منتج' : 'منتجات' }} في السلة</span>
       </div>
     </div>
 
-    <button type="button" class="drawer-close" (click)="toggleCart()">
+    <button type="button" class="drawer-close" (click)="toggleCart()" aria-label="إغلاق السلة">
       <i class="bi bi-x-lg"></i>
     </button>
-  </div>
-
-  <div class="drawer-subtitle">
-    راجع منتجاتك المختارة قبل إتمام الطلب
   </div>
 
   <div class="cart-body">
@@ -223,52 +271,78 @@
 
     <div class="empty-state" *ngIf="!isCartLoading && cartItems.length === 0">
       <div class="empty-icon">
-        <i class="bi bi-bag-x"></i>
+        <i class="bi bi-bag"></i>
       </div>
-      <h4>سلتك فارغة</h4>
-      <p>لم تضف أي منتجات إلى سلة المشتريات حتى الآن.</p>
-      <button type="button" class="primary-btn" routerLink="/product" (click)="closeAll()">
+      <h4>حقيبة التسوق فارغة</h4>
+      <p>ابدئي باكتشاف منتجات العناية والجمال الأصلية وأضيفي اختياراتك هنا.</p>
+      <button type="button" class="btn-primary" routerLink="/product" (click)="closeAll()">
         <i class="bi bi-shop"></i>
-        تصفح المنتجات
+        <span>تصفح المنتجات</span>
       </button>
     </div>
 
     <div class="cart-list fade-in" *ngIf="!isCartLoading && cartItems.length > 0">
-      <div class="cart-item" *ngFor="let item of cartItems">
-        <div class="cart-image">
-          <img [src]="getCartItemImage(item)" [alt]="item.product?.title">
-        </div>
+      <div class="cart-item" *ngFor="let item of cartItems" [class.is-updating]="updatingProductId === item.product._id">
+        <a class="cart-image" (click)="openProductFromCart(item.product._id)">
+          <img [src]="getCartItemImage(item)" [alt]="item.product.title" (error)="onCartImageError($event)">
+        </a>
 
         <div class="cart-info">
-          <h4>{{ item.product?.title }}</h4>
-          <div class="cart-price">{{ getCartItemTotal(item) | number }} <small>د.ع</small></div>
-          <span class="cart-quantity">
-            <i class="bi bi-box"></i>
-            الكمية: {{ item.quantity }}
-          </span>
-        </div>
+          <h4 (click)="openProductFromCart(item.product._id)">{{ item.product.title }}</h4>
+          <div class="cart-price num-tabular">{{ getCartItemTotal(item) | number }} <small>د.ع</small></div>
 
-        <button type="button" class="remove-btn" (click)="removeFromCart(item.product._id)" title="حذف المنتج">
-          <i class="bi bi-trash3"></i>
-        </button>
+          <div class="cart-controls-row">
+            <div class="cart-qty">
+              <button
+                type="button"
+                (click)="updateQuantity(item, -1)"
+                [disabled]="updatingProductId === item.product._id"
+                aria-label="تقليل الكمية"
+              >
+                <i class="bi bi-dash"></i>
+              </button>
+              <span class="num-tabular">{{ item.quantity }}</span>
+              <button
+                type="button"
+                (click)="updateQuantity(item, 1)"
+                [disabled]="updatingProductId === item.product._id"
+                aria-label="زيادة الكمية"
+              >
+                <i class="bi bi-plus"></i>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="remove-btn"
+              (click)="removeFromCart(item.product._id)"
+              [disabled]="updatingProductId === item.product._id"
+              title="حذف المنتج"
+              aria-label="حذف المنتج"
+            >
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="drawer-footer" *ngIf="!isCartLoading && cartItems.length > 0">
     <div class="summary-row">
-      <span>إجمالي الطلب</span>
-      <strong>{{ cartTotal | number }} <small>د.ع</small></strong>
+      <span>المجموع الفرعي</span>
+      <strong class="num-tabular">{{ cartTotal | number }} <small>د.ع</small></strong>
     </div>
+    <p class="drawer-note"><i class="bi bi-truck"></i> توصيل سريع لجميع المحافظات</p>
 
-    <button type="button" class="primary-btn checkout-btn" routerLink="/shop" (click)="closeAll()">
+    <button type="button" class="btn-primary checkout-btn" (click)="goToCartPage()">
       <i class="bi bi-credit-card"></i>
-      إتمام الطلب
+      <span>إتمام الطلب</span>
       <i class="bi bi-arrow-left"></i>
     </button>
 
-    <button type="button" class="secondary-btn" (click)="goToCartPage()">
-      عرض السلة كاملة
+    <button type="button" class="btn-secondary drawer-cart-btn" (click)="goToCartPage()">
+      <span>مراجعة السلة كاملة</span>
     </button>
   </div>
-</div>
+</aside>

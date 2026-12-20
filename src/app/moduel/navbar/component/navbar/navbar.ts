@@ -1,5 +1,12 @@
-
-import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  ViewChild
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ApiService, CartItem } from '../../../../core/api.service';
@@ -19,14 +26,16 @@ export class Navbar implements OnInit, OnDestroy {
   isMenuOpen = false;
   isCartOpen = false;
   isSearchOpen = false;
+  isScrolled = false;
 
   searchQuery = '';
 
   cartItems: CartItem[] = [];
   cartTotal = 0;
   isCartLoading = false;
-  isPlacingOrder = false;
+  updatingProductId: string | null = null;
   isLoggedIn = false;
+  userName = '';
 
   private subs: Subscription[] = [];
   private cartRequest?: Subscription;
@@ -43,6 +52,7 @@ export class Navbar implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.subs.push(this.auth.authenticated$.subscribe((isLoggedIn) => {
       this.isLoggedIn = isLoggedIn;
+      this.userName = isLoggedIn ? (this.auth.getCurrentUser()?.name || '') : '';
       if (isLoggedIn) {
         this.loadCart();
       } else {
@@ -54,6 +64,7 @@ export class Navbar implements OnInit, OnDestroy {
       }
       this.changeDetector.markForCheck();
     }));
+
     this.subs.push(this.api.cartUpdated$.subscribe(() => {
       if (this.auth.isLoggedIn()) {
         this.loadCart();
@@ -66,9 +77,25 @@ export class Navbar implements OnInit, OnDestroy {
     this.cartRequest?.unsubscribe();
   }
 
+  @HostListener('window:scroll')
+  onScroll(): void {
+    if (typeof window === 'undefined') return;
+    const scrolled = window.scrollY > 18;
+    if (scrolled !== this.isScrolled) {
+      this.isScrolled = scrolled;
+      this.changeDetector.markForCheck();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.isMenuOpen || this.isCartOpen || this.isSearchOpen) {
+      this.closeAll();
+    }
+  }
+
   toggleMenu(): void {
     this.isMenuOpen = !this.isMenuOpen;
-
     if (this.isMenuOpen) {
       this.isCartOpen = false;
       this.isSearchOpen = false;
@@ -77,13 +104,12 @@ export class Navbar implements OnInit, OnDestroy {
 
   toggleCart(): void {
     if (!this.auth.isLoggedIn()) {
-      this.notif.warning('يرجى تسجيل الدخول للوصول إلى السلة');
+      this.notif.warning('يرجى تسجيل الدخول للوصول إلى سلة التسوق');
       this.router.navigate(['/login']);
       return;
     }
 
     this.isCartOpen = !this.isCartOpen;
-
     if (this.isCartOpen) {
       this.isMenuOpen = false;
       this.isSearchOpen = false;
@@ -93,27 +119,30 @@ export class Navbar implements OnInit, OnDestroy {
 
   openSearch(): void {
     this.isSearchOpen = !this.isSearchOpen;
-
     if (this.isSearchOpen) {
       this.isMenuOpen = false;
       this.isCartOpen = false;
-      this.searchInput?.nativeElement.focus({ preventScroll: true });
+      setTimeout(() => {
+        this.searchInput?.nativeElement.focus({ preventScroll: true });
+      }, 60);
     }
   }
 
   doSearch(): void {
     const query = this.searchQuery.trim();
-
     if (!query) {
       this.notif.warning('اكتب كلمة للبحث أولاً');
       return;
     }
-
     this.closeAll();
-
     this.router.navigate(['/product'], {
       queryParams: { q: query }
     });
+  }
+
+  quickSearch(term: string): void {
+    this.searchQuery = term;
+    this.doSearch();
   }
 
   onSearchKeydown(event: KeyboardEvent): void {
@@ -130,7 +159,6 @@ export class Navbar implements OnInit, OnDestroy {
 
   goToUser(): void {
     this.closeAll();
-
     if (this.auth.isLoggedIn()) {
       this.router.navigate(['/profile']);
     } else {
@@ -143,9 +171,9 @@ export class Navbar implements OnInit, OnDestroy {
     this.router.navigate(['/shop']);
   }
 
-  goToProducts(): void {
+  openProductFromCart(productId: string): void {
     this.closeAll();
-    this.router.navigate(['/product']);
+    this.router.navigate(['/product', productId]);
   }
 
   loadCart(): void {
@@ -162,7 +190,7 @@ export class Navbar implements OnInit, OnDestroy {
     this.cartRequest = this.api.getCart().subscribe({
       next: (res) => {
         if (this.auth.isLoggedIn()) {
-          this.cartItems = res.items || [];
+          this.cartItems = (res.items || []).filter(item => !!item.product);
           this.cartTotal = res.totalAmount || 0;
         }
         this.isCartLoading = false;
@@ -175,39 +203,45 @@ export class Navbar implements OnInit, OnDestroy {
     });
   }
 
-  removeFromCart(productId: string): void {
-    this.api.removeFromCart(productId).subscribe({
+  updateQuantity(item: CartItem, delta: number): void {
+    if (!item.product?._id || this.updatingProductId) return;
+    const nextQty = item.quantity + delta;
+    if (nextQty <= 0) {
+      this.removeFromCart(item.product._id);
+      return;
+    }
+
+    this.updatingProductId = item.product._id;
+    this.changeDetector.markForCheck();
+
+    this.api.updateCartItemQuantity(item.product._id, nextQty).subscribe({
       next: () => {
-        this.notif.success('تمت إزالة المنتج من السلة');
+        this.updatingProductId = null;
+        this.changeDetector.markForCheck();
       },
-      error: () => {
-        this.notif.error('تعذر إزالة المنتج');
+      error: (err) => {
+        this.updatingProductId = null;
+        this.notif.error(err.error?.message || 'تعذر تحديث الكمية');
+        this.loadCart();
       }
     });
   }
 
-  placeOrder(): void {
-    this.isPlacingOrder = true;
+  removeFromCart(productId: string): void {
+    if (!productId || this.updatingProductId) return;
+    this.updatingProductId = productId;
+    this.changeDetector.markForCheck();
 
-    const user = this.auth.getCurrentUser();
-
-    this.api.createOrder({
-      city: 'العراق',
-      street: 'غير محدد',
-      details: 'يتم التواصل لتأكيد العنوان',
-      phone: user?.phone || ''
-    }).subscribe({
+    this.api.removeFromCart(productId).subscribe({
       next: () => {
-        this.notif.success('🎉 تم إنشاء طلبك بنجاح!');
-        this.isCartOpen = false;
-        this.isPlacingOrder = false;
-        this.cartItems = [];
-        this.cartTotal = 0;
-        this.router.navigate(['/orders']);
+        this.updatingProductId = null;
+        this.notif.success('تمت إزالة المنتج من السلة');
+        this.changeDetector.markForCheck();
       },
       error: () => {
-        this.notif.error('تعذر إنشاء الطلب، حاول مرة أخرى');
-        this.isPlacingOrder = false;
+        this.updatingProductId = null;
+        this.notif.error('تعذر إزالة المنتج');
+        this.changeDetector.markForCheck();
       }
     });
   }
@@ -216,16 +250,23 @@ export class Navbar implements OnInit, OnDestroy {
     return this.cartItems.reduce((sum, item) => sum + item.quantity, 0);
   }
 
-  getCartItemImage(item: CartItem): string {
-    const img = item.product?.images?.[0];
+  get firstName(): string {
+    return this.userName ? this.userName.trim().split(/\s+/)[0] : '';
+  }
 
-    return img
-      ? this.api.getImageUrl(img)
-      : 'assets/images/placeholder.png';
+  getCartItemImage(item: CartItem): string {
+    const img = item.product.images?.[0];
+    return img ? this.api.getImageUrl(img) : 'assets/images/placeholder.svg';
+  }
+
+  onCartImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img && !img.src.endsWith('placeholder.svg')) {
+      img.src = 'assets/images/placeholder.svg';
+    }
   }
 
   getCartItemTotal(item: CartItem): number {
-    return (item.product?.price || 0) * item.quantity;
+    return (item.product.price || 0) * item.quantity;
   }
-
 }

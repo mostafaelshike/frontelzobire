@@ -1,54 +1,54 @@
 <section class="exchange-page" dir="rtl">
+  <header class="luxury-page-hero">
+    <span class="luxury-eyebrow"><i class="bi bi-arrow-repeat"></i> سياسة الاستبدال والإرجاع</span>
+    <h1>راحتك وثقتك أولويتنا</h1>
+    <p>نضمن لك حق الاستبدال وفق معايير واضحة وعادلة تحفظ جودة المنتجات وسلامة جميع عملائنا.</p>
+  </header>
 
-  
-  <div class="exchange-hero">
-    <h1 class="exchange-title">أقدر أبدل؟</h1>
-    <p class="exchange-subtitle">سياسة الاستبدال والإرجاع</p>
-  </div>
-
-  
-  <div class="exchange-content">
-
-    <div class="exchange-intro">
-      <h2>تقدر ترجّع المنتج؟</h2>
-      <p>
-        نهتم براحتك. وإذا المنتج مو مثل توقعاتك أو مو نفس اللي طلبتيه، وصف الشغل كاملين تقدرين استبدال حسب الشروط التالية.
-      </p>
-    </div>
-
-    <h3 class="policy-title">تحققي من سياسة الاستبدال الآن</h3>
-
-    
-    <div class="accordion-item open">
-      <button class="accordion-header">
-        <span class="accordion-icon">📦</span>
-        <span>مدة الاستبدال</span>
-        <span class="accordion-arrow">⌃</span>
-      </button>
-      <div class="accordion-body">
-        <p>
-          الاستبدال متاح خلال <strong>72 ساعة</strong> من استلام الطلب. لازم يكون المنتج ما تستخدم وحالته الأصلية، مع كل الملحقات والتغليف.
-        </p>
+  <div class="luxury-container exchange-shell">
+    <div class="policy-highlights">
+      <div class="highlight-card">
+        <i class="bi bi-clock-history"></i>
+        <strong>مهلة 72 ساعة</strong>
+        <span>من لحظة استلام الطلب</span>
+      </div>
+      <div class="highlight-card">
+        <i class="bi bi-box-seam"></i>
+        <strong>حالة أصلية</strong>
+        <span>مغلف وغير مفتوح</span>
+      </div>
+      <div class="highlight-card">
+        <i class="bi bi-headset"></i>
+        <strong>دعم مباشر</strong>
+        <span>تنسيق سريع مع فريقنا</span>
       </div>
     </div>
 
-    
-    <div class="accordion-item open">
-      <button class="accordion-header">
-        <span class="accordion-icon">✅</span>
-        <span>شروط الاستبدال</span>
-        <span class="accordion-arrow">⌃</span>
-      </button>
-      <div class="accordion-body">
-        <ul>
-          <li>الرجوع بخصوص منتجات العناية الشخصية، أسباب تتعلق بالسلامة، لا يقبل إرجاع أو استبدال المنتجات المفتوحة أو المستخدمة، خصوصاً الكريمات والسيرومات أو أي منتج يلمس البشرة مباشرة.</li>
-          <li>يكون المنتج جديد وما انفتح ولا استخدم.</li>
-          <li>تواصلي معنا خلال 72 ساعة من الاستلام.</li>
-          <li>ما نقبل استبدال المنتجات المفتوحة أو التالفة.</li>
-          <li>تواصلي مع فريقنا وحتكوني الطلب حتى نساعدك بعملية الاستبدال.</li>
-        </ul>
-      </div>
+    <div class="accordion-list">
+      <article class="accordion-item" *ngFor="let section of sections; let i = index" [class.open]="section.open">
+        <button type="button" class="accordion-header" (click)="toggle(i)" [attr.aria-expanded]="section.open">
+          <span class="acc-ico"><i class="bi" [class]="section.icon"></i></span>
+          <span class="acc-title">{{ section.title }}</span>
+          <i class="bi acc-arrow" [class.bi-dash]="section.open" [class.bi-plus]="!section.open"></i>
+        </button>
+
+        <div class="accordion-body" *ngIf="section.open">
+          <ul>
+            <li *ngFor="let item of section.items">{{ item }}</li>
+          </ul>
+        </div>
+      </article>
     </div>
 
+    <div class="policy-cta">
+      <div>
+        <h3>هل تحتاجين لمساعدة في طلب استبدال؟</h3>
+        <p>فريق الدعم الفني جاهز لمتابعة طلبك والرد على استفساراتك.</p>
+      </div>
+      <a routerLink="/sting" class="btn-primary">
+        <span>التواصل مع الدعم</span>
+        <i class="bi bi-arrow-left"></i>
+      </a>
+    </div>
   </div>
 </section>

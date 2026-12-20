@@ -1,0 +1,80 @@
+<article class="luxe-card" dir="rtl">
+  <div class="luxe-card__media">
+    <a
+      class="luxe-card__media-link"
+      [routerLink]="['/product', product._id]"
+      [attr.aria-label]="'عرض تفاصيل ' + product.title"
+    >
+      <div class="luxe-card__placeholder shimmer" *ngIf="!imgLoaded" aria-hidden="true"></div>
+      <img
+        [src]="imageSrc"
+        [alt]="product.title"
+        loading="lazy"
+        [class.is-loaded]="imgLoaded"
+        (load)="onImgLoad()"
+        (error)="onImgError()"
+      />
+    </a>
+
+    <span class="luxe-card__discount" *ngIf="discount > 0">
+      <i class="bi bi-stars" aria-hidden="true"></i>
+      خصم {{ discount }}%
+    </span>
+
+    <button
+      type="button"
+      class="luxe-card__quickview"
+      (click)="onQuickView($event)"
+      title="معاينة سريعة"
+      [attr.aria-label]="'معاينة سريعة لـ ' + product.title"
+    >
+      <i class="bi bi-eye"></i>
+      <span>معاينة</span>
+    </button>
+  </div>
+
+  <div class="luxe-card__body">
+    <div class="luxe-card__meta">
+      <span class="luxe-card__brand" *ngIf="metaLabel; else originalTag">{{ metaLabel }}</span>
+      <ng-template #originalTag>
+        <span class="luxe-card__brand">منتج أصلي</span>
+      </ng-template>
+
+      <span class="luxe-card__stock" [class.is-out]="outOfStock">
+        <span class="stock-dot" aria-hidden="true"></span>
+        {{ stockText }}
+      </span>
+    </div>
+
+    <h3 class="luxe-card__title">
+      <a [routerLink]="['/product', product._id]">{{ product.title }}</a>
+    </h3>
+
+    <div class="luxe-card__footer">
+      <div class="luxe-card__price-wrap">
+        <div class="luxe-card__price num-tabular">
+          <strong>{{ product.price | number }}</strong>
+          <span>د.ع</span>
+        </div>
+        <del class="luxe-card__old-price num-tabular" *ngIf="oldPrice as old">
+          {{ old | number }} د.ع
+        </del>
+      </div>
+
+      <button
+        type="button"
+        class="luxe-card__cart-btn"
+        [class.is-disabled]="outOfStock"
+        [disabled]="outOfStock || isAdding"
+        (click)="onAddToCart($event)"
+        [attr.aria-label]="outOfStock ? 'غير متوفر حالياً' : 'إضافة ' + product.title + ' إلى السلة'"
+      >
+        <ng-container *ngIf="!isAdding">
+          <i class="bi" [class.bi-bag-plus]="!outOfStock" [class.bi-slash-circle]="outOfStock"></i>
+          <span>{{ outOfStock ? 'نفذت' : 'أضف' }}</span>
+        </ng-container>
+        <span class="btn-spinner" *ngIf="isAdding" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</article>

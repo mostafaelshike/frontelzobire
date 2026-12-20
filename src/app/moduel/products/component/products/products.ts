@@ -1,19 +1,9 @@
-
-import { ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable, Subject, Subscription, catchError, map, switchMap, throwError, timer } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
-import {
-  ApiService,
-  Product,
-  Category,
-  Brand,
-  discountPercent,
-  isLimitedStock,
-  originalListPrice
-} from '../../../../core/api.service';
-
+import { ApiService, Brand, Category, Product } from '../../../../core/api.service';
 import { NotificationService } from '../../../../core/notification.service';
 import { AuthService } from '../../../../core/auth.service';
 
@@ -25,7 +15,6 @@ import { AuthService } from '../../../../core/auth.service';
 })
 export class Products implements OnInit, OnDestroy {
   products: Product[] = [];
-  filteredProducts: Product[] = [];
   categories: Category[] = [];
   brands: Brand[] = [];
 
@@ -34,7 +23,9 @@ export class Products implements OnInit, OnDestroy {
   isBrandsLoading = true;
   isFiltersOpen = false;
   errorMessage = '';
-  modalProductId: string | null = null;
+
+  quickViewProductId: string | null = null;
+  addingProductId: string | null = null;
 
   searchQuery = '';
   selectedCategory = '';
@@ -60,7 +51,7 @@ export class Products implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const searchSub = this.searchSubject.pipe(
-      debounceTime(400),
+      debounceTime(350),
       distinctUntilChanged()
     ).subscribe((query) => {
       this.searchQuery = query;
@@ -73,14 +64,10 @@ export class Products implements OnInit, OnDestroy {
       this.searchQuery = params['q'] || '';
       this.selectedCategory = params['category'] || '';
       this.selectedBrand = params['brand'] || '';
+      this.currentPage = 1;
       this.loadProductsFromBackend();
     });
     this.subs.push(routeSub);
-
-    const productRouteSub = this.route.paramMap.subscribe(params => {
-      this.modalProductId = params.get('id');
-    });
-    this.subs.push(productRouteSub);
 
     this.loadCategoriesAndBrands();
   }
@@ -101,21 +88,18 @@ export class Products implements OnInit, OnDestroy {
       : this.currentSort === 'الأعلى سعرًا'
         ? 'price_desc'
         : 'newest';
-    const requestStartedAt = Date.now();
-    const response$ = this.apiService.getProductsPage({
+
+    this.productsRequest = this.apiService.getProductsPage({
       search: this.searchQuery.trim() || undefined,
       category: this.selectedCategory || undefined,
       brand: this.selectedBrand || undefined,
       sort,
       page: this.currentPage,
       limit: this.pageSize
-    });
-
-    this.productsRequest = this.withMinimumLoadingTime(response$, requestStartedAt).subscribe({
+    }).subscribe({
       next: (response) => {
-        this.products = response.products;
-        this.filteredProducts = response.products;
-        this.totalItems = response.total;
+        this.products = response.products || [];
+        this.totalItems = response.total ?? this.products.length;
         this.isLoading = false;
         this.changeDetector.markForCheck();
       },
@@ -128,16 +112,6 @@ export class Products implements OnInit, OnDestroy {
     });
   }
 
-  private withMinimumLoadingTime<T>(request: Observable<T>, startedAt: number): Observable<T> {
-    const remaining = Math.max(1000 - (Date.now() - startedAt), 0);
-    return request.pipe(
-      switchMap((response) => timer(remaining).pipe(map(() => response))),
-      catchError((error) =>
-        timer(remaining).pipe(switchMap(() => throwError(() => error)))
-      )
-    );
-  }
-
   private loadCategoriesAndBrands(): void {
     this.isCategoriesLoading = true;
     this.isBrandsLoading = true;
@@ -148,10 +122,8 @@ export class Products implements OnInit, OnDestroy {
         this.isCategoriesLoading = false;
         this.changeDetector.markForCheck();
       },
-      error: (err) => {
-        console.error('Categories load error:', err);
+      error: () => {
         this.isCategoriesLoading = false;
-        this.notif.error('تعذر تحميل الأقسام');
         this.changeDetector.markForCheck();
       }
     });
@@ -162,22 +134,35 @@ export class Products implements OnInit, OnDestroy {
         this.isBrandsLoading = false;
         this.changeDetector.markForCheck();
       },
-      error: (err) => {
-        console.error('Brands load error:', err);
+      error: () => {
         this.isBrandsLoading = false;
-        this.notif.error('تعذر تحميل الماركات');
         this.changeDetector.markForCheck();
       }
     });
   }
 
-  get paginatedProducts(): Product[] {
-    return this.filteredProducts;
+  get selectedCategoryName(): string {
+    return this.categories.find(c => c._id === this.selectedCategory)?.name || '';
+  }
+
+  get selectedBrandName(): string {
+    return this.brands.find(b => b._id === this.selectedBrand)?.name || '';
+  }
+
+  get hasActiveFilters(): boolean {
+    return !!(this.selectedCategory || this.selectedBrand || this.searchQuery.trim());
+  }
+
+  get activeFilterCount(): number {
+    return (this.selectedCategory ? 1 : 0) + (this.selectedBrand ? 1 : 0);
   }
 
   onPageChange(page: number): void {
     this.currentPage = page;
     this.loadProductsFromBackend();
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   onPageSizeChange(pageSize: number): void {
@@ -186,8 +171,14 @@ export class Products implements OnInit, OnDestroy {
     this.loadProductsFromBackend();
   }
 
-  closeProductModal(): void {
-    this.router.navigate(['/product'], { queryParamsHandling: 'preserve' });
+  openQuickView(product: Product): void {
+    this.quickViewProductId = product._id;
+    this.changeDetector.markForCheck();
+  }
+
+  closeQuickView(): void {
+    this.quickViewProductId = null;
+    this.changeDetector.markForCheck();
   }
 
   onSearch(query: string): void {
@@ -195,16 +186,26 @@ export class Products implements OnInit, OnDestroy {
     this.searchSubject.next(query);
   }
 
+  clearSearch(): void {
+    this.searchQuery = '';
+    this.currentPage = 1;
+    if (this.route.snapshot.queryParams['q']) {
+      this.syncQueryParams();
+      return;
+    }
+    this.loadProductsFromBackend();
+  }
+
   filterByCategory(categoryId: string): void {
     this.selectedCategory = this.selectedCategory === categoryId ? '' : categoryId;
     this.currentPage = 1;
-    this.loadProductsFromBackend();
+    this.syncQueryParams();
   }
 
   filterByBrand(brandId: string): void {
     this.selectedBrand = this.selectedBrand === brandId ? '' : brandId;
     this.currentPage = 1;
-    this.loadProductsFromBackend();
+    this.syncQueryParams();
   }
 
   onSort(order: string): void {
@@ -222,74 +223,57 @@ export class Products implements OnInit, OnDestroy {
   }
 
   clearFilters(): void {
-    const hasUrlFilters = !!(
-      this.route.snapshot.queryParams['category'] ||
-      this.route.snapshot.queryParams['brand']
-    );
-
     this.selectedCategory = '';
     this.selectedBrand = '';
+    this.searchQuery = '';
     this.currentPage = 1;
     this.closeFilters();
+    this.syncQueryParams();
+  }
 
-    if (hasUrlFilters) {
+  private syncQueryParams(): void {
+    const queryParams: Record<string, string | null> = {
+      category: this.selectedCategory || null,
+      brand: this.selectedBrand || null,
+      q: this.searchQuery.trim() || null
+    };
+    const hadUrlParams =
+      !!this.route.snapshot.queryParams['category'] ||
+      !!this.route.snapshot.queryParams['brand'] ||
+      !!this.route.snapshot.queryParams['q'];
+
+    if (hadUrlParams || this.selectedCategory || this.selectedBrand) {
       void this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: {
-          category: null,
-          brand: null,
-          q: this.searchQuery || null
-        },
-        queryParamsHandling: 'merge',
+        queryParams,
         replaceUrl: true
       });
       return;
     }
-
     this.loadProductsFromBackend();
   }
 
-  listPrice(product: Product): number | null {
-    return originalListPrice(product);
-  }
-
-  discountOf(product: Product): number {
-    return discountPercent(product);
-  }
-
-  isLimited(product: Product): boolean {
-    return isLimitedStock(product);
-  }
-
-  stockLabel(product: Product): string {
-    const status = product.stockStatus || 'متوفر';
-    return status.includes('جاهز للشحن') ? 'متوفر' : status;
-  }
-
-  addToCart(productId: string): void {
+  addToCart(product: Product): void {
     if (!this.auth.isLoggedIn()) {
       this.notif.warning('يرجى تسجيل الدخول أولاً لإضافة منتجات للسلة');
       this.router.navigate(['/login']);
       return;
     }
 
-    this.apiService.addToCart(productId, 1).subscribe({
+    this.addingProductId = product._id;
+    this.changeDetector.markForCheck();
+
+    this.apiService.addToCart(product._id, 1).subscribe({
       next: () => {
-        this.notif.success('✅ تمت إضافة المنتج للسلة بنجاح');
+        this.addingProductId = null;
+        this.notif.success(`تمت إضافة "${product.title}" للسلة`);
+        this.changeDetector.markForCheck();
       },
       error: (err) => {
+        this.addingProductId = null;
         this.notif.error(err.error?.message || 'تعذر إضافة المنتج للسلة');
+        this.changeDetector.markForCheck();
       }
     });
-  }
-
-  getImageUrl(path: string): string {
-    return this.apiService.getImageUrl(path);
-  }
-
-  getCategoryName(category: any): string {
-    if (!category) return '';
-    if (typeof category === 'string') return category;
-    return category.name || '';
   }
 }

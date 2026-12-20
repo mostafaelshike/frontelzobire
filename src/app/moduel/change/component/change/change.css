@@ -1,73 +1,64 @@
-
-.exchange-page {
-  font-family: 'Cairo', sans-serif;
-  background: #fdfbf7;
-  direction: rtl;
+:host {
+  display: block;
 }
 
+.exchange-shell {
+  max-width: 880px;
+  padding-top: 32px;
+  padding-bottom: 80px;
+  display: grid;
+  gap: 28px;
+}
 
-.exchange-hero {
-  background: linear-gradient(180deg, #fdf6e3 0%, #fdfbf7 100%);
+.policy-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.highlight-card {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  padding: 20px;
   text-align: center;
-  padding: 60px 20px 40px;
+  box-shadow: var(--shadow-xs);
 }
 
-.exchange-title {
-  font-size: 32px;
-  font-weight: 800;
-  color: #1a1a1a;
-  margin: 0 0 8px;
+.highlight-card i {
+  font-size: 24px;
+  color: var(--primary-active);
+  display: block;
+  margin-bottom: 8px;
 }
 
-.exchange-subtitle {
+.highlight-card strong {
+  display: block;
   font-size: 15px;
-  color: #c59b27;
-  font-weight: 600;
-  margin: 0;
+  margin-bottom: 3px;
 }
 
-
-.exchange-content {
-  max-width: 700px;
-  margin: 0 auto;
-  padding: 20px 20px 80px;
+.highlight-card span {
+  font-size: 12.5px;
+  color: var(--text-muted);
 }
 
-.exchange-intro {
-  text-align: center;
-  margin-bottom: 40px;
+.accordion-list {
+  display: grid;
+  gap: 12px;
 }
-
-.exchange-intro h2 {
-  font-size: 20px;
-  font-weight: 700;
-  color: #1a1a1a;
-  margin: 0 0 12px;
-}
-
-.exchange-intro p {
-  font-size: 14px;
-  color: #555;
-  line-height: 1.8;
-  margin: 0;
-}
-
-.policy-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: #1a1a1a;
-  margin: 0 0 18px;
-  text-align: center;
-}
-
 
 .accordion-item {
-  background: #fff;
-  border: 1px solid #f0ece4;
-  border-radius: 14px;
-  margin-bottom: 14px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-fast);
+}
+
+.accordion-item.open {
+  border-color: var(--border-gold);
 }
 
 .accordion-header {
@@ -75,76 +66,71 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px 18px;
-  background: none;
-  border: none;
-  font-family: 'Cairo', sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  color: #1a1a1a;
+  padding: 16px 20px;
+  border: 0;
+  background: transparent;
   cursor: pointer;
   text-align: right;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
 }
 
-.accordion-icon {
-  font-size: 18px;
+.acc-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--primary-soft-bg);
+  color: var(--gold-deep);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
-.accordion-arrow {
-  margin-right: auto;
-  font-size: 14px;
-  color: #999;
-  transition: transform 0.25s ease;
-}
-
-.accordion-item.open .accordion-arrow {
-  transform: rotate(180deg);
+.acc-arrow {
+  margin-inline-start: auto;
+  font-size: 20px;
+  color: var(--gold-deep);
 }
 
 .accordion-body {
-  display: none;
-  padding: 0 18px 18px;
-}
-
-.accordion-item.open .accordion-body {
-  display: block;
-}
-
-.accordion-body p {
-  font-size: 13px;
-  color: #555;
-  line-height: 1.75;
-  margin: 0;
+  padding: 0 22px 18px 22px;
+  animation: fadeIn 0.25s ease;
 }
 
 .accordion-body ul {
-  margin: 0;
-  padding: 0 18px 0 0;
+  list-style: disc;
+  padding-right: 20px;
+  display: grid;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
 }
 
-.accordion-body li {
-  font-size: 13px;
-  color: #555;
-  line-height: 1.7;
-  margin-bottom: 8px;
+.policy-cta {
+  padding: 26px;
+  border-radius: 22px;
+  background: var(--primary-gradient-dark);
+  color: #fffdf9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
 }
 
-.accordion-body strong {
-  color: #c59b27;
+.policy-cta h3 {
+  font-size: 18px;
+  margin-bottom: 4px;
 }
 
+.policy-cta p {
+  font-size: 13.5px;
+  color: #d6c8b6;
+}
 
-@media (max-width: 600px) {
-  .exchange-title {
-    font-size: 26px;
-  }
-
-  .exchange-intro h2 {
-    font-size: 18px;
-  }
-
-  .accordion-header {
-    font-size: 14px;
-    padding: 14px 16px;
+@media (max-width: 680px) {
+  .policy-highlights {
+    grid-template-columns: 1fr;
   }
 }

@@ -78,7 +78,7 @@ export interface ShippingAddress {
 export interface Order {
   _id: string;
   user: string;
-  items: { product: Product; quantity: number }[];
+  items: { product: Product | null; quantity: number }[];
   totalAmount: number;
   status: string;
   shippingAddress?: ShippingAddress;
@@ -179,18 +179,6 @@ export class ApiService {
     return this.http.get<Product>(`${this.baseUrl}/products/${id}`);
   }
 
-  getFavorites(): Observable<Product[]> {
-    return this.http.get<Product[]>(`${this.baseUrl}/users/favorites`);
-  }
-
-  toggleFavorite(productId: string): Observable<{ message: string; added: boolean; favorites: Product[] }> {
-    return this.http.post<{ message: string; added: boolean; favorites: Product[] }>(`${this.baseUrl}/users/favorites/${productId}`, {});
-  }
-
-  removeFavorite(productId: string): Observable<{ message: string; favorites: Product[] }> {
-    return this.http.delete<{ message: string; favorites: Product[] }>(`${this.baseUrl}/users/favorites/${productId}`);
-  }
-
   getCategories(): Observable<Category[]> {
     return this.http.get<Category[]>(`${this.baseUrl}/categories`);
   }
@@ -233,6 +221,16 @@ export class ApiService {
     );
   }
 
+  updateCartItemQuantity(productId: string, quantity: number): Observable<any> {
+    if (quantity <= 0) {
+      return this.removeFromCart(productId);
+    }
+    return this.http.delete(`${this.baseUrl}/cart/${productId}`).pipe(
+      switchMap(() => this.http.post(`${this.baseUrl}/cart`, { productId, quantity })),
+      tap(() => this.cartUpdatedSubject.next())
+    );
+  }
+
   getMyOrders(params?: { page?: number; limit?: number }): Observable<Order[]> {
     return this.http.get<any[]>(`${this.baseUrl}/orders/my-orders`, { params: params || {} }).pipe(
       map((orders) => orders.map((order) => ({
@@ -254,7 +252,7 @@ export class ApiService {
   }
 
   getImageUrl(path: string): string {
-    if (!path) return 'assets/images/placeholder.png';
+    if (!path) return 'assets/images/placeholder.svg';
     if (path.startsWith('http')) {
       const imageUrl = new URL(path);
       if (imageUrl.hostname === 'localhost' || imageUrl.hostname === '127.0.0.1') {

@@ -5,6 +5,8 @@ import { RouterModule } from '@angular/router';
 
 import { HomeRoutingModule } from './home-routing-module';
 import { Home } from './component/home/home';
+import { ProductCardComponent } from '../../shared/product-card/product-card';
+import { ProductDetail } from '../products/component/product-detail/product-detail';
 
 @NgModule({
   declarations: [Home],
@@ -12,7 +14,9 @@ import { Home } from './component/home/home';
     CommonModule,
     FormsModule,
     RouterModule,
-    HomeRoutingModule
+    HomeRoutingModule,
+    ProductCardComponent,
+    ProductDetail
   ]
 })
 export class HomeModule { }

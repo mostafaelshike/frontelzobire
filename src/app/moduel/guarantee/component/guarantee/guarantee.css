@@ -1,73 +1,62 @@
-
-.guarantee-page {
-  font-family: 'Cairo', sans-serif;
-  background: #fdfbf7;
-  direction: rtl;
+:host {
+  display: block;
 }
 
+.guarantee-shell {
+  max-width: 880px;
+  padding-top: 32px;
+  padding-bottom: 80px;
+  display: grid;
+  gap: 28px;
+}
 
-.guarantee-hero {
-  background: linear-gradient(180deg, #fdf6e3 0%, #fdfbf7 100%);
+.guarantee-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pillar-card {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  padding: 22px 18px;
   text-align: center;
-  padding: 60px 20px 40px;
+  box-shadow: var(--shadow-xs);
 }
 
-.guarantee-title {
-  font-size: 28px;
-  font-weight: 800;
-  color: #1a1a1a;
-  margin: 0 0 8px;
+.pillar-card i {
+  font-size: 24px;
+  color: var(--primary-active);
+  display: block;
+  margin-bottom: 8px;
 }
 
-.guarantee-subtitle {
-  font-size: 14px;
-  color: #c59b27;
-  font-weight: 600;
-  margin: 0;
+.pillar-card h3 {
+  font-size: 15.5px;
+  margin-bottom: 4px;
 }
 
-
-.guarantee-content {
-  max-width: 700px;
-  margin: 0 auto;
-  padding: 10px 20px 80px;
+.pillar-card p {
+  font-size: 13px;
+  color: var(--text-muted);
 }
 
-.guarantee-intro {
-  text-align: center;
-  margin-bottom: 36px;
+.guarantee-list {
+  display: grid;
+  gap: 12px;
 }
-
-.guarantee-intro h2 {
-  font-size: 20px;
-  font-weight: 700;
-  color: #1a1a1a;
-  margin: 0 0 12px;
-}
-
-.guarantee-intro p {
-  font-size: 14px;
-  color: #555;
-  line-height: 1.8;
-  margin: 0;
-}
-
-.section-heading {
-  font-size: 16px;
-  font-weight: 700;
-  color: #1a1a1a;
-  margin: 0 0 18px;
-  text-align: center;
-}
-
 
 .guarantee-item {
-  background: #fff;
-  border: 1px solid #f0ece4;
-  border-radius: 14px;
-  margin-bottom: 12px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  box-shadow: var(--shadow-xs);
+}
+
+.guarantee-item.active {
+  border-color: var(--border-gold);
 }
 
 .guarantee-header {
@@ -76,67 +65,44 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 18px;
+  padding: 16px 20px;
   background: none;
-  border: none;
-  font-family: 'Cairo', sans-serif;
+  border: 0;
   font-size: 15px;
-  font-weight: 600;
-  color: #1a1a1a;
+  font-weight: 800;
+  color: var(--text-primary);
   cursor: pointer;
   text-align: right;
 }
 
 .guarantee-icon {
   font-size: 20px;
-  color: #c59b27;
-  flex-shrink: 0;
+  color: var(--gold-deep);
 }
-
 
 .guarantee-body {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.35s ease, padding 0.35s ease;
-  padding: 0 18px;
-}
-
-.guarantee-body.open {
-  max-height: 400px;
-  padding: 0 32px 18px;
-}
-
-.guarantee-body p {
-  font-size: 13px;
-  color: #555;
-  line-height: 1.7;
-  margin: 0 0 10px;
+  padding: 0 22px 18px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.8;
+  animation: fadeIn 0.25s ease;
 }
 
 .guarantee-body ul {
-  margin: 0;
-  padding: 0 18px 0 0;
+  padding-right: 20px;
+  display: grid;
+  gap: 8px;
 }
 
-.guarantee-body li {
-  font-size: 13px;
-  color: #555;
-  line-height: 1.7;
-  margin-bottom: 8px;
+.guarantee-cta {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-
-@media (max-width: 600px) {
-  .guarantee-title {
-    font-size: 24px;
-  }
-
-  .guarantee-intro h2 {
-    font-size: 18px;
-  }
-
-  .guarantee-header {
-    font-size: 14px;
-    padding: 14px 16px;
+@media (max-width: 680px) {
+  .guarantee-pillars {
+    grid-template-columns: 1fr;
   }
 }
